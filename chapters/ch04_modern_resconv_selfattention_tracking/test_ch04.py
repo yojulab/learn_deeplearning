@@ -4,6 +4,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 CH_DIR = Path(__file__).resolve().parent
+REPO_ROOT = CH_DIR.parents[1]
 
 
 def _load(name: str):
@@ -23,3 +24,4 @@ def test_beginner_and_expert():
     assert e["mhsa_out_shape"] == [2, 12, 32]
     assert e["attn_sum_max_err"] < 1e-5
     assert e["tracker_records"] == 3
+    assert (REPO_ROOT / "data" / "outputs" / "runs" / "ch04_metrics.jsonl").exists()

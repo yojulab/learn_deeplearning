@@ -2,9 +2,17 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
 import numpy as np
 
 from shared.env_config import print_report, seed_everything
+from shared.lecture_data import load_sensor_seq_attention
 
 
 def _softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
@@ -15,14 +23,16 @@ def _softmax(x: np.ndarray, axis: int = -1) -> np.ndarray:
 def run_beginner() -> dict:
     seed_everything(42)
     rng = np.random.default_rng(42)
-    x = rng.normal(0.0, 1.0, size=(6, 16))
-    w = rng.normal(0.0, 0.2, size=(16, 16))
+    payload = load_sensor_seq_attention()
+    x = np.asarray(payload["samples"][0]["sequence"][:8], dtype=np.float64)
+    d = x.shape[-1]
+    w = rng.normal(0.0, 0.2, size=(d, d))
     residual_out = x + np.maximum(0.0, x @ w)
 
-    q = x @ rng.normal(0.0, 0.2, size=(16, 16))
-    k = x @ rng.normal(0.0, 0.2, size=(16, 16))
-    v = x @ rng.normal(0.0, 0.2, size=(16, 16))
-    attn = _softmax((q @ k.T) / np.sqrt(16.0))
+    q = x @ rng.normal(0.0, 0.2, size=(d, d))
+    k = x @ rng.normal(0.0, 0.2, size=(d, d))
+    v = x @ rng.normal(0.0, 0.2, size=(d, d))
+    attn = _softmax((q @ k.T) / np.sqrt(float(d)))
     attn_out = attn @ v
 
     return {

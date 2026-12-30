@@ -13,13 +13,36 @@ flowchart LR
     CH03 --> CH04["ch04: ResNet/DWConv · MHSA · Tracker"]
 ```
 
-## Docker 3단계 빠른 시작
+## 데이터셋 (`data/`)
 
-```bash
-cd dockers
-./run.sh --profile app up -d --build
-./run.sh exec app pytest chapters -v
-```
+모든 실습은 100% 오프라인·결정론적(`seed=42`) 커밋 데이터셋을 사용합니다. 상세 스키마는 [data/README.md](./data/README.md)를 참고하세요.
+
+- `data/tabular/xor_and_spiral.csv` — 노이즈 XOR(160) + 2D Spiral(160)
+- `data/images/micro_digits_8x8.npz` — 8×8 숫자 패턴 이미지(48장, 4클래스)
+- `data/sequences/sensor_seq_attention.json` — 장기 의존 센서 시퀀스 및 어텐션 타겟(16샘플)
+- `data/outputs/` — 실행 산출물 (`ch01_optimizers.json`, `ch02_cnn_attention.png`, `ch03_modern_train.json`, `runs/ch04_metrics.jsonl`, Git 제외)
+
+데이터 재생성: `python -m shared.lecture_data`
+
+## 4가지 실행 모드
+
+1. **Docker 실행**
+   ```bash
+   cd dockers
+   ./run.sh --profile app up -d --build
+   ./run.sh exec app pytest chapters -v
+   ```
+2. **로컬 직접 실행 (`PYTHONPATH` 불필요)**
+   ```bash
+   python chapters/ch01_classic_mlp_backprop_optimizers/01_beginner.py
+   python chapters/ch01_classic_mlp_backprop_optimizers/02_expert.py
+   ```
+3. **VS Code / Notebook 실행**
+   각 챕터의 `lab_minimal.ipynb`를 열어 입문(`01_beginner.py`)과 심화(`02_expert.py`) 결과를 한 화면에서 비교합니다.
+4. **자동 테스트 (`pytest`)**
+   ```bash
+   pytest chapters -v
+   ```
 
 ## 학습 모드 가이드 (`01_beginner.py` / `02_expert.py` / `lab_minimal.ipynb`)
 

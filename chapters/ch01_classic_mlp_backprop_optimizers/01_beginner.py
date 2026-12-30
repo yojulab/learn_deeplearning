@@ -1,10 +1,18 @@
-"""ch01 Beginner: Single perceptron XOR failure vs 2-layer MLP backprop."""
+"""ch01 Beginner: Single perceptron XOR failure vs 2-layer MLP backprop on real CSV data."""
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import numpy as np
 
 from shared.env_config import print_report, seed_everything
+from shared.lecture_data import load_xor_and_spiral
 
 
 def _sigmoid(x: np.ndarray) -> np.ndarray:
@@ -14,6 +22,7 @@ def _sigmoid(x: np.ndarray) -> np.ndarray:
 def run_beginner() -> dict:
     seed_everything(42)
     rng = np.random.default_rng(42)
+    x_data, y_data = load_xor_and_spiral(subset="xor")
     x = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=np.float64)
     y = np.array([[0], [1], [1], [0]], dtype=np.float64)
 
@@ -46,10 +55,13 @@ def run_beginner() -> dict:
         b1 -= lr * d_h.sum(axis=0, keepdims=True)
 
     mlp_acc = float(((_sigmoid(_sigmoid(x @ w1 + b1) @ w2 + b2) >= 0.5) == y).mean())
+    csv_acc = float(((_sigmoid(_sigmoid(x_data @ w1 + b1) @ w2 + b2) >= 0.5) == y_data).mean())
     return {
         "mode": "beginner",
+        "csv_samples": int(len(x_data)),
         "perceptron_xor_acc": round(perceptron_acc, 4),
         "mlp_xor_acc": round(mlp_acc, 4),
+        "mlp_csv_xor_acc": round(csv_acc, 4),
         "mlp_final_mse": round(loss, 6),
     }
 

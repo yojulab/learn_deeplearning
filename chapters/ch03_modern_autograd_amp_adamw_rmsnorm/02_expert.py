@@ -1,14 +1,22 @@
-"""ch03 Expert: Dynamic Autograd + SwiGLU, AMP loss scaling, AdamW+Cosine, BN/LN/RMSNorm."""
+"""ch03 Expert: Module/Linear, Autograd, AMP, AdamW+Cosine, BN/LN/RMSNorm, LabelSmooth, DropPath."""
 
 from __future__ import annotations
 
+import json
 import math
+import sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import numpy as np
 from pydantic import BaseModel, Field
 from scipy.special import erf
 
 from shared.env_config import measure_latency, print_report, seed_everything
+from shared.lecture_data import get_outputs_dir
 
 
 class ModernTrainConfig(BaseModel):
@@ -20,6 +28,35 @@ class ModernTrainConfig(BaseModel):
     grad_clip: float = Field(default=1.0, gt=0.0)
     accum_steps: int = Field(default=4, ge=1)
     label_smoothing: float = Field(default=0.1, ge=0.0, lt=0.5)
+    drop_path_prob: float = Field(default=0.2, ge=0.0, lt=0.9)
+
+
+class Module:
+    """Minimal PyTorch-style Module base class."""
+
+    def parameters(self) -> list[np.ndarray]:
+        return []
+
+    def forward(self, x: np.ndarray) -> np.ndarray:
+        raise NotImplementedError
+
+    def __call__(self, x: np.ndarray) -> np.ndarray:
+        return self.forward(x)
+
+
+class Linear(Module):
+    """Minimal Linear layer with He/Kaiming initialization."""
+
+    def __init__(self, in_features: int, out_features: int, rng: np.random.Generator) -> None:
+        scale = np.sqrt(2.0 / max(in_features, 1))
+        self.weight = rng.normal(0.0, scale, size=(in_features, out_features))
+        self.bias = np.zeros((out_features,))
+
+    def parameters(self) -> list[np.ndarray]:
+        return [self.weight, self.bias]
+
+    def forward(self, x: np.ndarray) -> np.ndarray:
+        return x @ self.weight + self.bias
 
 
 class TensorNode:
@@ -97,11 +134,8 @@ def lr_warmup_cosine(step: int, total: int, warmup: int, base_lr: float) -> floa
 
 
 def norm_compare(x: np.ndarray, eps: float = 1e-6) -> dict[str, float]:
-    # BatchNorm over batch axis 0
     bn = (x - x.mean(axis=0, keepdims=True)) / np.sqrt(x.var(axis=0, keepdims=True) + eps)
-    # LayerNorm over feature axis -1
     ln = (x - x.mean(axis=-1, keepdims=True)) / np.sqrt(x.var(axis=-1, keepdims=True) + eps)
-    # Pre-LN RMSNorm (no mean subtraction)
     rms = np.sqrt(np.mean(x * x, axis=-1, keepdims=True) + eps)
     rn = x / rms
     return {
@@ -121,11 +155,29 @@ def label_smoothing_ce(logits: np.ndarray, targets: np.ndarray, eps: float) -> f
     return float(-np.mean(np.sum(smooth * log_p, axis=-1)))
 
 
+def drop_path(x: np.ndarray, drop_prob: float, rng: np.random.Generator, training: bool = True) -> tuple[np.ndarray, float]:
+    """Stochastic Depth (DropPath): randomly drop entire residual branch per sample."""
+    if not training or drop_prob <= 0.0:
+        return x, 1.0
+    keep_prob = 1.0 - drop_prob
+    shape = (x.shape[0],) + (1,) * (x.ndim - 1)
+    mask = (rng.random(shape) < keep_prob).astype(x.dtype)
+    return (x / keep_prob) * mask, float(mask.mean())
+
+
 def run_expert(config: ModernTrainConfig | None = None) -> dict:
     cfg = config or ModernTrainConfig()
     seed_everything(cfg.seed)
     rng = np.random.default_rng(cfg.seed)
     with measure_latency() as timer:
+        # Module / Linear pattern
+        fc1 = Linear(16, 32, rng)
+        fc2 = Linear(32, 16, rng)
+        sample_x = rng.normal(size=(12, 16))
+        branch_out = fc2(np.tanh(fc1(sample_x)))
+        dp_out, dp_kept_ratio = drop_path(branch_out, cfg.drop_path_prob, rng, training=True)
+        residual_with_dp = sample_x + dp_out
+
         # Autograd check
         x1, w1, b1 = TensorNode(1.2), TensorNode(0.8), TensorNode(-0.2)
         out = (x1 * w1 + b1).tanh()
@@ -149,6 +201,7 @@ def run_expert(config: ModernTrainConfig | None = None) -> dict:
         m, v = np.zeros_like(w), np.zeros_like(w)
         b1_c, b2_c, eps = 0.9, 0.999, 1e-8
         init_err = float(np.mean((w - target) ** 2))
+        lr_schedule: list[float] = []
         for step in range(1, cfg.total_steps + 1):
             grad_acc = np.zeros_like(w)
             for _ in range(cfg.accum_steps):
@@ -158,7 +211,7 @@ def run_expert(config: ModernTrainConfig | None = None) -> dict:
             if g_norm > cfg.grad_clip:
                 grad_acc *= cfg.grad_clip / g_norm
             lr = lr_warmup_cosine(step - 1, cfg.total_steps, cfg.warmup_steps, cfg.base_lr)
-            # Decoupled weight decay
+            lr_schedule.append(round(lr, 6))
             w *= 1.0 - lr * cfg.weight_decay
             m = b1_c * m + (1.0 - b1_c) * grad_acc
             v = b2_c * v + (1.0 - b2_c) * (grad_acc * grad_acc)
@@ -168,13 +221,18 @@ def run_expert(config: ModernTrainConfig | None = None) -> dict:
         final_err = float(np.mean((w - target) ** 2))
 
         norms = norm_compare(rng.normal(2.0, 3.0, size=(16, 32)))
-        ce_hard = label_smoothing_ce(rng.normal(size=(8, 4)), rng.integers(0, 4, size=8), 0.0)
-        ce_smooth = label_smoothing_ce(
-            rng.normal(size=(8, 4)), rng.integers(0, 4, size=8), cfg.label_smoothing
-        )
+        logits_demo = rng.normal(size=(8, 4))
+        targets_demo = rng.integers(0, 4, size=8)
+        ce_hard = label_smoothing_ce(logits_demo, targets_demo, 0.0)
+        ce_smooth = label_smoothing_ce(logits_demo, targets_demo, cfg.label_smoothing)
 
-    return {
+    out_path = get_outputs_dir() / "ch03_modern_train.json"
+    report = {
         "mode": "expert",
+        "module_linear_params": int(sum(p.size for p in fc1.parameters() + fc2.parameters())),
+        "drop_path_prob": cfg.drop_path_prob,
+        "drop_path_kept_ratio": round(dp_kept_ratio, 4),
+        "drop_path_residual_shape": list(residual_with_dp.shape),
         "autograd_out": round(out.data, 5),
         "autograd_dw1": round(w1.grad, 5),
         "activation_means": {
@@ -191,11 +249,16 @@ def run_expert(config: ModernTrainConfig | None = None) -> dict:
         },
         "adamw_init_mse": round(init_err, 5),
         "adamw_final_mse": round(final_err, 5),
+        "lr_peak": max(lr_schedule),
+        "lr_final": lr_schedule[-1],
         "norms": norms,
         "ce_hard": round(ce_hard, 4),
         "ce_smooth": round(ce_smooth, 4),
+        "output_file": str(out_path.relative_to(_REPO_ROOT)),
         "latency_ms": round(timer.elapsed_ms, 3),
     }
+    out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    return report
 
 
 if __name__ == "__main__":

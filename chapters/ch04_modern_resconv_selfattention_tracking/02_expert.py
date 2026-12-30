@@ -1,16 +1,21 @@
-"""ch04 Expert: Residual & Depthwise Separable Conv FLOPs, Multi-Head Self-Attention, JSONL Tracker."""
+"""ch04 Expert: ResNet vs ConvNeXt DWConv FLOPs, Pre-LN Transformer Encoder (MHSA+SwiGLU), JSONL."""
 
 from __future__ import annotations
 
 import json
-import tempfile
+import sys
 from pathlib import Path
 from typing import Any
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import numpy as np
 from pydantic import BaseModel, Field
 
 from shared.env_config import measure_latency, print_report, seed_everything
+from shared.lecture_data import get_outputs_dir, load_sensor_seq_attention
 
 
 class ArchConfig(BaseModel):
@@ -33,11 +38,15 @@ def conv_flops(h: int, w: int, in_c: int, out_c: int, k: int) -> tuple[int, int]
     return int(std), int(dw + pw)
 
 
+def rms_norm(x: np.ndarray, eps: float = 1e-6) -> np.ndarray:
+    rms = np.sqrt(np.mean(x * x, axis=-1, keepdims=True) + eps)
+    return x / rms
+
+
 def residual_vs_inverted_bottleneck(x: np.ndarray, rng: np.random.Generator) -> tuple[float, float]:
     c = x.shape[-1]
     w1 = rng.normal(0.0, 0.1, (c, c))
     res = x + np.maximum(0.0, x @ w1)
-    # ConvNeXt-style inverted bottleneck (expand 4x -> GELU -> project)
     w_up = rng.normal(0.0, 0.08, (c, 4 * c))
     w_dn = rng.normal(0.0, 0.08, (4 * c, c))
     inv = x + np.tanh(x @ w_up) @ w_dn
@@ -65,6 +74,30 @@ def multi_head_self_attention(x: np.ndarray, num_heads: int, rng: np.random.Gene
     return ctx @ wo, attn
 
 
+def swiglu_ffn(x: np.ndarray, rng: np.random.Generator, expansion: int = 2) -> np.ndarray:
+    """SwiGLU Feed-Forward Network: (SiLU(x W_gate) * (x W_val)) W_out."""
+    d = x.shape[-1]
+    h = d * expansion
+    w_gate = rng.normal(0.0, 1.0 / np.sqrt(d), (d, h))
+    w_val = rng.normal(0.0, 1.0 / np.sqrt(d), (d, h))
+    w_out = rng.normal(0.0, 1.0 / np.sqrt(h), (h, d))
+    gate = x @ w_gate
+    silu_gate = gate / (1.0 + np.exp(-np.clip(gate, -20.0, 20.0)))
+    return (silu_gate * (x @ w_val)) @ w_out
+
+
+def preln_transformer_encoder(
+    x: np.ndarray,
+    num_heads: int,
+    rng: np.random.Generator,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Pre-LN Transformer Encoder block: RMSNorm -> MHSA -> Residual -> RMSNorm -> SwiGLU -> Residual."""
+    mhsa_out, attn = multi_head_self_attention(rms_norm(x), num_heads, rng)
+    h = x + mhsa_out
+    out = h + swiglu_ffn(rms_norm(h), rng)
+    return out, attn
+
+
 class JSONLArtifactTracker:
     """MLflow/W&B-compatible lightweight offline experiment tracker."""
 
@@ -84,24 +117,35 @@ def run_expert(config: ArchConfig | None = None) -> dict:
     seed_everything(cfg.seed)
     rng = np.random.default_rng(cfg.seed)
     with measure_latency() as timer:
+        payload = load_sensor_seq_attention()
         std_f, dws_f = conv_flops(cfg.img_hw, cfg.img_hw, cfg.in_c, cfg.out_c, cfg.kernel)
         flops_reduction = 1.0 - (dws_f / max(std_f, 1))
 
-        x = rng.normal(0.0, 1.0, size=(cfg.batch_size, cfg.seq_len, cfg.embed_dim))
-        res_norm, inv_norm = residual_vs_inverted_bottleneck(x[0], rng)
-        mhsa_out, attn = multi_head_self_attention(x, cfg.num_heads, rng)
+        # Project real sensor sequences to embed_dim
+        seqs = np.stack([s["sequence"] for s in payload["samples"][: cfg.batch_size]], axis=0)[:, : cfg.seq_len, :]
+        proj = rng.normal(0.0, 1.0 / np.sqrt(seqs.shape[-1]), (seqs.shape[-1], cfg.embed_dim))
+        x = seqs @ proj
 
-        with tempfile.TemporaryDirectory() as tmp:
-            log_file = Path(tmp) / "metrics.jsonl"
-            tracker = JSONLArtifactTracker(log_file, run_id="exp_ch04_001")
-            for step in range(1, 4):
-                tracker.log(
-                    step=step,
-                    params={"heads": cfg.num_heads, "embed_dim": cfg.embed_dim},
-                    metrics={"loss": round(1.0 / step, 4), "acc": round(0.5 + 0.1 * step, 4)},
-                )
-            lines = log_file.read_text(encoding="utf-8").strip().splitlines()
-            parsed_last = json.loads(lines[-1])
+        res_norm, inv_norm = residual_vs_inverted_bottleneck(x[0], rng)
+        enc_out, attn = preln_transformer_encoder(x, cfg.num_heads, rng)
+
+        runs_dir = get_outputs_dir("runs")
+        log_file = runs_dir / "ch04_metrics.jsonl"
+        if log_file.exists():
+            log_file.unlink()
+        tracker = JSONLArtifactTracker(log_file, run_id="exp_ch04_001")
+        for step in range(1, 4):
+            tracker.log(
+                step=step,
+                params={"heads": cfg.num_heads, "embed_dim": cfg.embed_dim, "ffn": "swiglu"},
+                metrics={
+                    "loss": round(1.0 / step, 4),
+                    "acc": round(0.5 + 0.1 * step, 4),
+                    "flops_reduction": round(flops_reduction, 4),
+                },
+            )
+        lines = log_file.read_text(encoding="utf-8").strip().splitlines()
+        parsed_last = json.loads(lines[-1])
 
     return {
         "mode": "expert",
@@ -110,10 +154,11 @@ def run_expert(config: ArchConfig | None = None) -> dict:
         "flops_reduction_ratio": round(flops_reduction, 4),
         "residual_norm": round(res_norm, 4),
         "inverted_bottleneck_norm": round(inv_norm, 4),
-        "mhsa_out_shape": list(mhsa_out.shape),
+        "mhsa_out_shape": list(enc_out.shape),
         "attn_sum_max_err": round(float(np.max(np.abs(attn.sum(axis=-1) - 1.0))), 6),
         "tracker_records": len(lines),
         "tracker_last_run_id": parsed_last["run_id"],
+        "output_file": str(log_file.relative_to(_REPO_ROOT)),
         "latency_ms": round(timer.elapsed_ms, 3),
     }
 

@@ -4,6 +4,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
 CH_DIR = Path(__file__).resolve().parent
+REPO_ROOT = CH_DIR.parents[1]
 
 
 def _load(name: str):
@@ -17,9 +18,11 @@ def _load(name: str):
 def test_beginner_and_expert():
     b = _load("01_beginner").run_beginner()
     e = _load("02_expert").run_expert()
+    assert b["num_digit_images"] == 48
     assert b["conv_out_shape"] == [6, 6]
     assert abs(b["attention_sum"] - 1.0) < 1e-5
-    assert e["pool_out_shape"] == [4, 8, 8, 8]
+    assert e["pool_out_shape"] == [8, 8, 4, 4]
     assert e["receptive_field"] == 10
-    assert e["gru_preserves_better"] is True
+    assert e["gated_preserves_better"] is True
     assert abs(e["attention_sum"] - 1.0) < 1e-5
+    assert (REPO_ROOT / "data" / "outputs" / "ch02_cnn_attention.png").exists()
