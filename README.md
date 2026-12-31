@@ -59,6 +59,16 @@ flowchart LR
 | `ch03` | [ch03_modern_autograd_amp_adamw_rmsnorm](./chapters/ch03_modern_autograd_amp_adamw_rmsnorm/README.md) | 동적 Autograd, AMP 손실 스케일링, AdamW 및 정규화 비교 |
 | `ch04` | [ch04_modern_resconv_selfattention_tracking](./chapters/ch04_modern_resconv_selfattention_tracking/README.md) | ResNet/DWConv FLOPs 분석, Multi-Head Self-Attention 및 실험 추적 |
 
+<!-- PART-DOCKER-GUIDE:START -->
+> **파트 공통 Docker 안내 (`part2_dl_app`)**: 상세 가이드는 [`dockers/README.md`](./dockers/README.md)를 참고하세요.
+
+```bash
+# PART2 공통 컨테이너 (part2_dl_app)가 이미 실행 중이면 재빌드 없이 clone으로 추가
+cd learn_computervision/dockers   # 또는 현재 저장소 dockers/
+./run.sh clone learn_deeplearning
+./run.sh test learn_deeplearning
+```
+<!-- PART-DOCKER-GUIDE:END -->
 
 ---
 

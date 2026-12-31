@@ -1,37 +1,35 @@
-# Docker 실행 가이드 (`learn_deeplearning`)
+# Part 2 공통 Docker Compose 가이드 (`part2_dl`)
 
-## 4가지 실행 모드
+Part 2의 **5개 저장소는 단일 Docker 이미지(`yojulab/part2-dl-lab:latest`)와 단일 컨테이너(`part2_dl_app`) 및 공유 볼륨(`part2_dl_apps:/apps`)**을 함께 사용합니다.
 
-1. **Docker 실행**
-   ```bash
-   cd dockers
-   ./run.sh --profile app up -d --build
-   ./run.sh exec app pytest chapters -v
-   ```
-2. **로컬 직접 실행 (`PYTHONPATH` 불필요)**
-   ```bash
-   python chapters/ch01_classic_mlp_backprop_optimizers/01_beginner.py
-   python chapters/ch01_classic_mlp_backprop_optimizers/02_expert.py
-   ```
-3. **VS Code / Notebook 실행**
-   각 챕터의 `lab_minimal.ipynb`를 열어 셀을 순서대로 실행합니다.
-4. **데이터 재생성**
-   ```bash
-   ./run.sh exec app python -m shared.lecture_data
-   ```
+- **첫 번째 저장소**(`learn_computervision`)에서만 최초 1회 컨테이너를 설치합니다.
+- **두 번째 저장소부터**는 컨테이너를 다시 빌드하지 않고 `/apps/<저장소명>`에 **`git clone`** 해서 바로 실행합니다.
 
-## 개별 챕터 실행 예시
+## 1. 최초 1회 설치 (첫 번째 저장소: `learn_computervision`)
 
 ```bash
-./run.sh exec app python chapters/ch01_classic_mlp_backprop_optimizers/01_beginner.py
-./run.sh exec app python chapters/ch01_classic_mlp_backprop_optimizers/02_expert.py
-./run.sh exec app python chapters/ch02_classic_cnn_rnn_bahdanau/02_expert.py
-./run.sh exec app python chapters/ch03_modern_autograd_amp_adamw_rmsnorm/02_expert.py
-./run.sh exec app python chapters/ch04_modern_resconv_selfattention_tracking/02_expert.py
+cd learn_computervision/dockers
+./run.sh --profile app up -d --build
+./run.sh test learn_computervision
 ```
 
-## 종료 및 문제 해결
+## 2. 두 번째 저장소부터 `git clone`으로 추가 실행
 
-- 컨테이너 종료: `./run.sh down`
-- 볼륨 포함 재빌드: `./run.sh --profile app build --no-cache`
+```bash
+./run.sh clone learn_deeplearning
+./run.sh clone learn_vision_recognition
+./run.sh clone learn_opencv
+./run.sh clone learn_jetbot
+
+# 각 저장소 테스트 및 개별 스크립트 실행
+./run.sh test learn_deeplearning
+./run.sh shell learn_opencv
+# 컨테이너 내부: python chapters/ch01_classic_motion_kalman_sort/01_beginner.py
+```
+
+## 3. 공통 관리 명령어
+
+- 컨테이너 목록/상태: `./run.sh ps`
+- 중지 (클론된 `/apps` 볼륨 유지): `./run.sh down`
+- 볼륨 포함 완전 초기화: `./run.sh down -v`
 - `permission denied` 발생 시: `chmod +x dockers/run.sh`
