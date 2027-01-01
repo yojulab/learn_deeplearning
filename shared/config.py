@@ -1,4 +1,4 @@
-"""Book 1 (learn_dl_cnn_core / learn_deeplearning) 전역 설정 및 경로 상수."""
+"""Book 1 (learn_dl_cnn_core) 전역 설정 및 경로 상수."""
 
 from __future__ import annotations
 

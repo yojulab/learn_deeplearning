@@ -1,4 +1,4 @@
-# Standalone Dockerfile for Book 1 (learn_dl_cnn_core / learn_deeplearning)
+# Standalone Dockerfile for Book 1 (learn_dl_cnn_core)
 # Note: Part 2 unified compose stack uses dockers/Dockerfile.app + docker-compose.yml.
 FROM python:3.12-slim
 

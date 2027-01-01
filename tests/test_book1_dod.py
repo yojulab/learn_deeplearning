@@ -1,4 +1,4 @@
-"""Book 1 (learn_dl_cnn_core / learn_deeplearning) Definition of Done (DoD) 자동 검증 테스트."""
+"""Book 1 (learn_dl_cnn_core) Definition of Done (DoD) 자동 검증 테스트."""
 
 from __future__ import annotations
 
