@@ -1,13 +1,35 @@
-**/*DS_Store
-**/.ipynb_checkpoints
-**/*.h5
-**/training/**
-**/datasets/**
-**/models*
-**/train/**
-**/validation/**
-.vscode/
-datas/fromdownloads/
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Unit test / lint caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter Notebook checkpoints
 .ipynb_checkpoints/
-**/Untitled*
+
+# Environments & secrets
+.env
+.venv/
+venv/
+ENV/
+
+# macOS / editor
+.DS_Store
+
+# Generated runtime artifacts (MLflow, checkpoints, visualizations)
 data/outputs/
+mlruns/
+*.pt
+*.pth
+*.ckpt

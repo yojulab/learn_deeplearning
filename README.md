@@ -1,108 +1,81 @@
-# Part 2-2. 딥러닝 원리이해 (Deep Learning Fundamentals)
+# Book 1. 딥러닝 기초 & CNN 원리 (`learn_deeplearning` / `learn_dl_cnn_core`)
 
-오프라인 NumPy/SciPy 기반 딥러닝 역전파·최적화·정규화·어텐션 원리 실습 저장소
+> **AI 엔지니어 취업 준비생 대상 실전 강의 실습 저장소 & 교안 (웹 PPT는 추후 진행)**  
+> 퍼셉트론·역전파·PyTorch 기초 → MNIST MLP → CNN 핵심 연산·수용영역 → 제조 외관 결함 이미지 분류·Grad-CAM XAI·MLflow 실험 추적까지 **단일 저장소 완주 구조**로 구성했습니다.
 
-> MLP 역전파·수치 미분 검증부터 im2col CNN, 동적 Autograd, AMP, AdamW, MHSA까지 순수 NumPy/SciPy 원리 구현
-
-## 전체 커리큘럼 아키텍처
-
-```mermaid
-flowchart LR
-    CH01["ch01: MLP · 역전파 · 옵티마이저"] --> CH02["ch02: im2col CNN · RNN/GRU · Bahdanau"]
-    CH02 --> CH03["ch03: Autograd · AMP · AdamW · RMSNorm"]
-    CH03 --> CH04["ch04: ResNet/DWConv · MHSA · Tracker"]
-```
-
-## 데이터셋 (`data/`)
-
-모든 실습은 100% 오프라인·결정론적(`seed=42`) 커밋 데이터셋을 사용합니다. 상세 스키마는 [data/README.md](./data/README.md)를 참고하세요.
-
-- `data/tabular/xor_and_spiral.csv` — 노이즈 XOR(160) + 2D Spiral(160)
-- `data/images/micro_digits_8x8.npz` — 8×8 숫자 패턴 이미지(48장, 4클래스)
-- `data/sequences/sensor_seq_attention.json` — 장기 의존 센서 시퀀스 및 어텐션 타겟(16샘플)
-- `data/outputs/` — 실행 산출물 (`ch01_optimizers.json`, `ch02_cnn_attention.png`, `ch03_modern_train.json`, `runs/ch04_metrics.jsonl`, Git 제외)
-
-데이터 재생성: `python -m shared.lecture_data`
-
-## 4가지 실행 모드
-
-1. **Docker 실행**
-   ```bash
-   cd dockers
-   ./run.sh --profile app up -d --build
-   ./run.sh exec app pytest chapters -v
-   ```
-2. **로컬 직접 실행 (`PYTHONPATH` 불필요)**
-   ```bash
-   python chapters/ch01_classic_mlp_backprop_optimizers/01_beginner.py
-   python chapters/ch01_classic_mlp_backprop_optimizers/02_expert.py
-   ```
-3. **VS Code / Notebook 실행**
-   각 챕터의 `lab_minimal.ipynb`를 열어 입문(`01_beginner.py`)과 심화(`02_expert.py`) 결과를 한 화면에서 비교합니다.
-4. **자동 테스트 (`pytest`)**
-   ```bash
-   pytest chapters -v
-   ```
-
-## 학습 모드 가이드 (`01_beginner.py` / `02_expert.py` / `lab_minimal.ipynb`)
-
-- **`01_beginner.py`**: 40~70줄 내외의 최소 동작 코드로 핵심 알고리즘 직관을 빠르게 익힙니다.
-- **`02_expert.py`**: Pydantic 설정 검증, 벡터화/배치 처리, 정량 평가 지표 및 예외 처리가 포함된 실무형 구현입니다.
-- **`lab_minimal.ipynb`**: 입문과 심화 실행 결과를 한 화면에서 비교하는 경량 노트북입니다.
-
-## 챕터 구성
-
-| 번호 | 디렉터리 | 주제 |
-| --- | --- | --- |
-| `ch01` | [ch01_classic_mlp_backprop_optimizers](./chapters/ch01_classic_mlp_backprop_optimizers/README.md) | 단층 퍼셉트론 한계, MLP 역전파 및 옵티마이저 비교 |
-| `ch02` | [ch02_classic_cnn_rnn_bahdanau](./chapters/ch02_classic_cnn_rnn_bahdanau/README.md) | im2col 합성곱, RNN/GRU 기울기 소실 및 Bahdanau 어텐션 |
-| `ch03` | [ch03_modern_autograd_amp_adamw_rmsnorm](./chapters/ch03_modern_autograd_amp_adamw_rmsnorm/README.md) | 동적 Autograd, AMP 손실 스케일링, AdamW 및 정규화 비교 |
-| `ch04` | [ch04_modern_resconv_selfattention_tracking](./chapters/ch04_modern_resconv_selfattention_tracking/README.md) | ResNet/DWConv FLOPs 분석, Multi-Head Self-Attention 및 실험 추적 |
-
-<!-- PART-DOCKER-GUIDE:START -->
-> **파트 공통 Docker 안내 (`part2_dl_app`)**: 상세 가이드는 [`dockers/README.md`](./dockers/README.md)를 참고하세요.
-
-```bash
-# PART2 공통 컨테이너 (part2_dl_app)가 이미 실행 중이면 재빌드 없이 clone으로 추가
-cd learn_computervision/dockers   # 또는 현재 저장소 dockers/
-./run.sh clone learn_deeplearning
-./run.sh test learn_deeplearning
-```
-<!-- PART-DOCKER-GUIDE:END -->
+- **연계 강의**: Part 2-2. 딥러닝 원리이해 (6일 / 48시간) 및 전 파트 딥러닝 기초 참조
+- **도메인 컨텍스트**: 제조·설비 외관 검사(`normal`, `scratch`, `dent`, `stain`) 및 일반 이미지 분류(MNIST/합성 숫자 10클래스)
+- **이전 저장소 자산**: 기존 NumPy 4챕터와 구 강의 코드는 [`etc/README.md`](./etc/README.md)에 안전하게 아카이브했습니다.
 
 ---
 
-## Legacy / Reference Archive
+## 1. 표준 디렉터리 구조
 
-### refer playground.tensorflow
-- [ipynb - datasets](/codes/tf_playground/tf_playground_datasets.ipynb)
+```text
+learn_deeplearning/
+├── .github/workflows/ci.yml      # Ruff · py_compile · Jupytext · Pytest CI
+├── chapters/
+│   ├── ch01_perceptron_mlp/      # L1_intro(.py+.ipynb) + L2_practice(.py)
+│   ├── ch02_activation_forward/  # L1_intro(.py+.ipynb) + L2_practice(.py)
+│   ├── ch03_loss_backprop/       # L1_intro(.py+.ipynb) + L2_practice(.py) + L3_advanced(.py)
+│   ├── ch04_pytorch_mnist/       # L1_intro(.py+.ipynb) + L2_practice(.py+yaml) + L3_advanced(.py)
+│   ├── ch05_cnn_core/            # L1_intro(.py+.ipynb) + L2_practice(.py) + L3_advanced(.py)
+│   └── ch06_classification_xai/  # L1_intro(.py+.ipynb) + L2_practice(.py) + L3_advanced(.py)
+├── data/                         # images/, tabular/, sequences/, outputs/
+├── dockers/                      # Dockerfile(단독) + Part 2 공통 docker-compose 스택
+├── docs/                         # ch01~ch06 5단 구성 Markdown 교안
+├── shared/                       # config.py, utils.py, metrics.py
+├── tests/                        # DoD 자동 검증 테스트 (링크·노트북·스모크)
+├── etc/                          # legacy_chapters/, legacy_codes/, legacy_datas/
+├── .env.example
+├── .gitignore
+├── pyproject.toml
+├── requirements.txt
+└── README.md
+```
 
-### tersorflow lean refer
-- http://introtodeeplearning.com/
-- 
-### refer 
-+ [Tensorflow - coursera](https://www.coursera.org/learn/getting-started-with-tensor-flow2?sfmc_id=10559985&sfmc_key=0031U00001QQxNlQAL&utm_campaign=13938&utm_medium=email&utm_source=recommendations#instructors)
-+ [Tensorflow - youtube](https://youtu.be/28QbrkRkHlo)
-+ [Multilayer Perceptrons] ( https://wandb.ai/site/tutorial/multilayer-perceptrons ): 순서별 필요사항
-+ GPT-3 
-  + https://beta.openai.com/docs/guides/fine-tuning
-  + https://openai.com/blog/gpt-3-edit-insert/
+---
 
-* 딥러닝 학습 순서
-  - 중학교 수학 : 함수, 다항식, 도형
-  - 고등 수학 : 행렬, 확률, 미분 
-  - python 기초 : Tensorflow
-  - 알고리즘 기초 : 허프만 인코딩, 등 
-  - 컴퓨터 공학 기초 : 운영체제, 아키텍처 등
-  - 데이터 분석 : numpy, pandas
-  - 데이터 수집
-  - 데이터 시각화
-  - 머신러닝 기초 : SVM, SVD, PCA
-  - 딥러닝 기초 : 
-  - 학술 영어 : Academic English
-  - 선형대수학(Linear Algebra) 
-  - 확률/통계 : 게임이론, 해석학, 최적화 이론 등 
-  - 컴퓨터 비전 : Object Detection, GAN 등
-  - 자연어처리(NLP) : Transformet 등
-  - 세부 딥러닝 분야 결정 : 벡엔드 엔지니어링, MLOps
-  - 학회논문 일기 : NIPS, CVPR 등
+## 2. 챕터별 교안 및 실습 코드 맵
+
+| 챕터 | 교안 (`docs/`) | `L1_intro/` (`.py` + `.ipynb` · Colab 단독 실행) | `L2_practice/` (`.py` 전용 · 모듈화) | `L3_advanced/` (`.py` 전용 · 확장) |
+| :---: | :--- | :--- | :--- | :--- |
+| **Ch.1** | [ch01_perceptron_mlp.md](./docs/ch01_perceptron_mlp.md) | [01_single_perceptron.py](./chapters/ch01_perceptron_mlp/L1_intro/01_single_perceptron.py), [02_xor_limitation.py](./chapters/ch01_perceptron_mlp/L1_intro/02_xor_limitation.py), [03_numpy_mlp_forward.py](./chapters/ch01_perceptron_mlp/L1_intro/03_numpy_mlp_forward.py) | [mlp_layer_module.py](./chapters/ch01_perceptron_mlp/L2_practice/mlp_layer_module.py), [shape_validator.py](./chapters/ch01_perceptron_mlp/L2_practice/shape_validator.py) | - |
+| **Ch.2** | [ch02_activation_forward.md](./docs/ch02_activation_forward.md) | [01_sigmoid_tanh.py](./chapters/ch02_activation_forward/L1_intro/01_sigmoid_tanh.py), [02_relu_variants.py](./chapters/ch02_activation_forward/L1_intro/02_relu_variants.py), [03_softmax_probability.py](./chapters/ch02_activation_forward/L1_intro/03_softmax_probability.py) | [activation_benchmark.py](./chapters/ch02_activation_forward/L2_practice/activation_benchmark.py), [multiclass_predictor.py](./chapters/ch02_activation_forward/L2_practice/multiclass_predictor.py) | - |
+| **Ch.3** | [ch03_loss_backprop.md](./docs/ch03_loss_backprop.md) | [01_mse_cross_entropy.py](./chapters/ch03_loss_backprop/L1_intro/01_mse_cross_entropy.py), [02_numerical_gradient.py](./chapters/ch03_loss_backprop/L1_intro/02_numerical_gradient.py), [03_manual_backprop_2layer.py](./chapters/ch03_loss_backprop/L1_intro/03_manual_backprop_2layer.py) | [autograd_verifier.py](./chapters/ch03_loss_backprop/L2_practice/autograd_verifier.py), [gradient_vanishing_logger.py](./chapters/ch03_loss_backprop/L2_practice/gradient_vanishing_logger.py) | [optimizer_trajectory_compare.py](./chapters/ch03_loss_backprop/L3_advanced/optimizer_trajectory_compare.py) |
+| **Ch.4** | [ch04_pytorch_mnist.md](./docs/ch04_pytorch_mnist.md) | [01_tensor_basics.py](./chapters/ch04_pytorch_mnist/L1_intro/01_tensor_basics.py), [02_dataset_dataloader.py](./chapters/ch04_pytorch_mnist/L1_intro/02_dataset_dataloader.py), [03_mnist_mlp_train.py](./chapters/ch04_pytorch_mnist/L1_intro/03_mnist_mlp_train.py) | [yaml_trainer.py](./chapters/ch04_pytorch_mnist/L2_practice/yaml_trainer.py), [checkpoint_manager.py](./chapters/ch04_pytorch_mnist/L2_practice/checkpoint_manager.py) | [amp_lr_scheduler_trainer.py](./chapters/ch04_pytorch_mnist/L3_advanced/amp_lr_scheduler_trainer.py) |
+| **Ch.5** | [ch05_cnn_core.md](./docs/ch05_cnn_core.md) | [01_conv2d_operation.py](./chapters/ch05_cnn_core/L1_intro/01_conv2d_operation.py), [02_pooling_layers.py](./chapters/ch05_cnn_core/L1_intro/02_pooling_layers.py), [03_feature_map_viz.py](./chapters/ch05_cnn_core/L1_intro/03_feature_map_viz.py) | [custom_cnn_classifier.py](./chapters/ch05_cnn_core/L2_practice/custom_cnn_classifier.py), [receptive_field_calc.py](./chapters/ch05_cnn_core/L2_practice/receptive_field_calc.py) | [resblock_vs_depthwise_flops.py](./chapters/ch05_cnn_core/L3_advanced/resblock_vs_depthwise_flops.py) |
+| **Ch.6** | [ch06_classification_xai.md](./docs/ch06_classification_xai.md) | [01_train_eval_pipeline.py](./chapters/ch06_classification_xai/L1_intro/01_train_eval_pipeline.py), [02_confusion_matrix_f1.py](./chapters/ch06_classification_xai/L1_intro/02_confusion_matrix_f1.py) | [gradcam_error_analyzer.py](./chapters/ch06_classification_xai/L2_practice/gradcam_error_analyzer.py) | [mlflow_cnn_experiment.py](./chapters/ch06_classification_xai/L3_advanced/mlflow_cnn_experiment.py) |
+
+---
+
+## 3. 설치 및 실행 가이드
+
+### 의존성 설치
+```bash
+pip install -r requirements.txt
+```
+
+### 스모크 실행 (외부 대용량 다운로드 없이 즉시 실행)
+```bash
+python chapters/ch01_perceptron_mlp/L1_intro/01_single_perceptron.py --dry-run
+python chapters/ch04_pytorch_mnist/L2_practice/yaml_trainer.py --epochs 2 --dry-run
+python chapters/ch06_classification_xai/L2_practice/gradcam_error_analyzer.py --epochs 2 --dry-run
+python chapters/ch06_classification_xai/L3_advanced/mlflow_cnn_experiment.py --epochs 2 --dry-run
+```
+
+### Jupytext 변환 및 자동 검증 (DoD)
+```bash
+ruff check .
+jupytext --to ipynb chapters/ch*/L1_intro/*.py
+python -m compileall -q shared chapters tests
+pytest -v
+```
+
+### Part 2 공통 Docker 컨테이너 (`part2_dl_app`)
+상세 가이드는 [`dockers/README.md`](./dockers/README.md)를 참고하세요.
+```bash
+cd dockers
+./run.sh clone learn_deeplearning
+# 컨테이너 내부: cd /apps/learn_deeplearning && pip install -r requirements.txt && pytest -v
+```

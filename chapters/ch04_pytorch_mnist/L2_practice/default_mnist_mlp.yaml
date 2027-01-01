@@ -1,0 +1,23 @@
+# Ch04 L2: MNIST MLP 모듈형 학습 기본 하이퍼파라미터 설정
+experiment_name: mnist_mlp_yaml_baseline
+seed: 42
+device: auto
+
+data:
+  num_samples: 600
+  val_ratio: 0.2
+  image_size: 28
+  batch_size: 32
+  use_torchvision: false
+
+model:
+  input_dim: 784
+  hidden_dims: [256, 128]
+  num_classes: 10
+  dropout: 0.2
+
+training:
+  epochs: 5
+  lr: 0.001
+  weight_decay: 0.0001
+  optimizer: adamw
