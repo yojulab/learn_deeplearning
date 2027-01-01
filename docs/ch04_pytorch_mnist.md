@@ -1,5 +1,11 @@
 # Chapter 04. PyTorch 핵심 API & MNIST 실전 파이프라인 (PyTorch Core & Training Engineering)
 
+```mermaid
+flowchart LR
+    L1["L1 기초: Tensor · Dataset/DataLoader · MNIST MLP 루프"] --> L2["L2 모듈화: YAML 학습 엔진 · Checkpoint Resume & Early Stopping"]
+    L2 --> L3["L3 고도화: Warmup Cosine LR · Grad Clipping · torch.amp"]
+```
+
 ---
 
 ## 1. 학습 목표 & 현장 문제 (0.5h)

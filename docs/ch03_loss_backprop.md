@@ -1,5 +1,11 @@
 # Chapter 03. 손실 함수, 수치 미분 & 역전파 (Loss Functions & Backpropagation)
 
+```mermaid
+flowchart LR
+    L1["L1 직관: MSE vs BCE · 수치 미분 · 2층 수동 역전파"] --> L2["L2 검증: Autograd 3자 대조 · 5층 vs 20층 기울기 소실"]
+    L2 --> L3["L3 최적화: 비등방성 곡면 SGD · Momentum · AdamW 궤적"]
+```
+
 ---
 
 ## 1. 학습 목표 & 현장 문제 (0.5h)

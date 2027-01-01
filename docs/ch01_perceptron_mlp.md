@@ -2,6 +2,14 @@
 
 > **과정**: Book 1. 딥러닝 기초 & CNN 원리 | **실습 환경**: NumPy 기반 순수 구현 & `shared` 공통 모듈 연동
 
+```mermaid
+flowchart LR
+    L1A["L1-01 단층 퍼셉트론 (AND/OR)"] --> L1B["L1-02 XOR 한계 (NAND+OR -> AND)"]
+    L1B --> L1C["L1-03 2층 MLP 순전파 (B, 784) -> (B, 10)"]
+    L1C --> L2A["L2-01 MLPSequential 모듈화"]
+    L1C --> L2B["L2-02 Shape 계약 검증 (DimensionMismatchError)"]
+```
+
 ---
 
 ## ① 학습 목표 & 현장 문제 (0.5h)

@@ -1,5 +1,11 @@
 # Ch05. CNN 핵심 원리: Conv2d · Pooling · 수용영역 & 경량 블록
 
+```mermaid
+flowchart LR
+    L1["L1 입문: Conv2d / Pooling / Feature Map Hook"] --> L2["L2 실전: ConvBNReLU + CustomDefectCNN & RF 계산기"]
+    L2 --> L3["L3 심화: Standard vs Residual vs DepthwiseSep 비교"]
+```
+
 ## 1. 학습 목표 & 현장 문제 (0.5h)
 
 ### 학습 목표

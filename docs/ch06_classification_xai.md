@@ -1,5 +1,11 @@
 # Ch06. 이미지 분류 파이프라인 · XAI(Grad-CAM) & MLflow 실험 추적
 
+```mermaid
+flowchart LR
+    L1["L1 입문: train/eval 분리 & 혼동행렬/F1"] --> L2["L2 실전: Hook 기반 Grad-CAM & 오분류 Top-N"]
+    L2 --> L3["L3 심화: MLflow SQLite(mlflow.db) 추적 & XAI 로깅"]
+```
+
 ## 1. 학습 목표 & 현장 문제 (0.5h)
 
 ### 학습 목표

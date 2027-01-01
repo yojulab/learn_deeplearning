@@ -19,6 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CHAPTERS_DIR = REPO_ROOT / "chapters"
 DOCS_DIR = REPO_ROOT / "docs"
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+MERMAID_BLOCK_RE = re.compile(r"```mermaid\s*(.*?)```", re.DOTALL)
 
 
 def test_shared_utilities_and_synthetic_data() -> None:
@@ -54,10 +55,53 @@ def test_l1_intro_notebooks_one_to_one() -> None:
         assert not unexpected, f"Unexpected notebooks inside {level}: {unexpected}"
 
 
+def test_all_chapter_and_subchapter_readmes_have_diagrams_and_tables() -> None:
+    """허브·모든 챕터·모든 하위 챕터 README가 존재하고 Mermaid 다이어그램과 표를 포함하는지 검증합니다."""
+    required_readmes = [
+        REPO_ROOT / "README.md",
+        CHAPTERS_DIR / "README.md",
+        DOCS_DIR / "README.md",
+        REPO_ROOT / "shared" / "README.md",
+    ]
+    for ch_dir in sorted(CHAPTERS_DIR.glob("ch*")):
+        if not ch_dir.is_dir():
+            continue
+        required_readmes.append(ch_dir / "README.md")
+        for sub_dir in sorted(ch_dir.iterdir()):
+            if sub_dir.is_dir() and sub_dir.name.startswith("L"):
+                required_readmes.append(sub_dir / "README.md")
+
+    assert len(required_readmes) == 26, f"Expected 26 READMEs, found {len(required_readmes)}"
+    errors: list[str] = []
+    for path in required_readmes:
+        if not path.exists():
+            errors.append(f"MISSING: {path.relative_to(REPO_ROOT)}")
+            continue
+        text = path.read_text(encoding="utf-8")
+        blocks = MERMAID_BLOCK_RE.findall(text)
+        if not blocks:
+            errors.append(f"NO MERMAID: {path.relative_to(REPO_ROOT)}")
+        for blk in blocks:
+            if "<br" in blk.lower() or "<b>" in blk.lower():
+                errors.append(f"HTML IN MERMAID: {path.relative_to(REPO_ROOT)}")
+        if "| :---" not in text and "| :---:" not in text and "|---" not in text:
+            errors.append(f"NO TABLE: {path.relative_to(REPO_ROOT)}")
+
+    assert not errors, "README diagram/table check failed:\n" + "\n".join(errors)
+
+
 def test_docs_and_readme_no_broken_relative_links() -> None:
-    """README.md와 docs/ch01~ch06.md 내 깨진 내부 상대 경로 링크가 0건인지 검증합니다."""
-    md_files = [REPO_ROOT / "README.md", *sorted(DOCS_DIR.glob("ch*.md"))]
-    assert len(md_files) == 7, f"Expected README + 6 chapter docs, found {len(md_files)}"
+    """저장소 내 모든 핵심 Markdown 문서의 깨진 내부 상대 경로 링크가 0건인지 검증합니다."""
+    md_files = [
+        REPO_ROOT / "README.md",
+        REPO_ROOT / "data" / "README.md",
+        REPO_ROOT / "etc" / "README.md",
+        REPO_ROOT / "shared" / "README.md",
+        *sorted(DOCS_DIR.glob("*.md")),
+        *sorted(CHAPTERS_DIR.rglob("*.md")),
+    ]
+    md_files = [p for p in md_files if p.exists()]
+    assert len(md_files) >= 34, f"Expected >=34 markdown files, found {len(md_files)}"
 
     broken: list[str] = []
     for md_path in md_files:
