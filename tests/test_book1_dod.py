@@ -139,3 +139,126 @@ def test_smoke_chapter_scripts() -> None:
             timeout=60,
         )
         assert proc.returncode == 0, f"Smoke failed for {rel}:\n{proc.stderr}\n{proc.stdout}"
+
+
+def test_web_ppt_and_workflows_dod() -> None:
+    """GitHub Pages 웹 PPT, 순수 SVG 대시보드, 워크플로우, 라벨 및 링크 무결성을 검증합니다."""
+    required_files = [
+        REPO_ROOT / ".github" / "workflows" / "ci.yml",
+        REPO_ROOT / ".github" / "workflows" / "pages.yml",
+        DOCS_DIR / ".nojekyll",
+        DOCS_DIR / "index.html",
+        DOCS_DIR / "prologue.html",
+        DOCS_DIR / "lecture.html",
+        DOCS_DIR / "presenter.html",
+        DOCS_DIR / "engine.js",
+        DOCS_DIR / "ui.js",
+        DOCS_DIR / "deck.css",
+        DOCS_DIR / "slides" / "00_manifest.js",
+        DOCS_DIR / "slides" / "p_prologue.js",
+        DOCS_DIR / "slides" / "s0_opening.js",
+        DOCS_DIR / "slides" / "s1_part1.js",
+        DOCS_DIR / "slides" / "s2_part2.js",
+        DOCS_DIR / "slides" / "s3_part3.js",
+        DOCS_DIR / "slides" / "s4_closing.js",
+        DOCS_DIR / "viz" / "ch01_perceptron_mlp.html",
+        DOCS_DIR / "viz" / "ch02_activation_forward.html",
+        DOCS_DIR / "viz" / "ch03_loss_backprop.html",
+        DOCS_DIR / "viz" / "ch04_pytorch_mnist.html",
+        DOCS_DIR / "viz" / "ch05_cnn_core.html",
+        DOCS_DIR / "viz" / "ch06_classification_xai.html",
+    ]
+    missing = [str(p.relative_to(REPO_ROOT)) for p in required_files if not p.exists()]
+    assert not missing, f"Missing Web PPT / workflow files: {missing}"
+
+    # 1. Workflows must NOT reference develop branch
+    for wf in sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml")):
+        wf_text = wf.read_text(encoding="utf-8")
+        assert "develop" not in wf_text, (
+            f"Forbidden 'develop' branch reference in {wf.relative_to(REPO_ROOT)}"
+        )
+
+    # 2. Zero Book N labels across Web PPT, workflows, and hub READMEs
+    book_label_re = re.compile(r"\bbook\s*[0-9]+\b", re.IGNORECASE)
+    scan_targets = [
+        REPO_ROOT / "README.md",
+        DOCS_DIR / "README.md",
+        *sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml")),
+        *sorted(DOCS_DIR.glob("*.html")),
+        *sorted(DOCS_DIR.glob("*.css")),
+        *sorted(DOCS_DIR.glob("*.js")),
+        *sorted((DOCS_DIR / "slides").glob("*.js")),
+        *sorted((DOCS_DIR / "viz").glob("*.html")),
+    ]
+    forbidden_hits: list[str] = []
+    for path in scan_targets:
+        text = path.read_text(encoding="utf-8")
+        if book_label_re.search(text):
+            forbidden_hits.append(f"BOOK_LABEL: {path.relative_to(REPO_ROOT)}")
+
+    # 3. Zero cartoons, exercises, mermaid HTML/CDN, foreignObject in Web PPT assets
+    web_targets = [
+        *sorted(DOCS_DIR.glob("*.html")),
+        *sorted(DOCS_DIR.glob("*.js")),
+        *sorted((DOCS_DIR / "slides").glob("*.js")),
+        *sorted((DOCS_DIR / "viz").glob("*.html")),
+    ]
+    banned_tokens = (
+        "카툰",
+        "cartoon",
+        "실습 미션",
+        "모범 답안",
+        "buildLabSlide",
+        'class="mermaid"',
+        "<foreignObject",
+        "cdn.jsdelivr.net/npm/mermaid",
+    )
+    for path in web_targets:
+        text = path.read_text(encoding="utf-8")
+        low = text.lower()
+        for tok in banned_tokens:
+            if tok.lower() in low:
+                forbidden_hits.append(f"BANNED({tok}): {path.relative_to(REPO_ROOT)}")
+
+    assert not forbidden_hits, "Forbidden content found:\n" + "\n".join(forbidden_hits)
+
+    # 4. Inline SVG in every viz/*.html
+    for viz_path in sorted((DOCS_DIR / "viz").glob("*.html")):
+        viz_text = viz_path.read_text(encoding="utf-8")
+        assert "<svg" in viz_text, f"Missing inline <svg> in {viz_path.relative_to(REPO_ROOT)}"
+
+    # 5. Verify GitHub repo paths and local asset/viz/doc links in slides & viz HTML
+    gh_prefix = "https://github.com/yojulab/learn_dl_cnn_core/"
+    gh_url_re = re.compile(r"https://github\.com/yojulab/learn_dl_cnn_core/(?:blob|tree)/main/([A-Za-z0-9_./-]+)")
+    pill_re = re.compile(r"codeLinkPill\([^,]+,\s*[^,]+,\s*'([^']+)'")
+    href_re = re.compile(r'(?:href|src)="(?!https?://|mailto:|data:|#)([^"#]+)')
+
+    broken_refs: list[str] = []
+    for path in [
+        *sorted(DOCS_DIR.glob("*.html")),
+        *sorted((DOCS_DIR / "slides").glob("*.js")),
+        *sorted((DOCS_DIR / "viz").glob("*.html")),
+    ]:
+        text = path.read_text(encoding="utf-8")
+        for m in gh_url_re.finditer(text):
+            rel = m.group(1)
+            if not (REPO_ROOT / rel).exists():
+                broken_refs.append(f"{path.relative_to(REPO_ROOT)} -> GH:{rel}")
+        for m in pill_re.finditer(text):
+            rel = m.group(1)
+            if rel.startswith(("http://", "https://")):
+                continue
+            if rel.startswith("viz/"):
+                if not (DOCS_DIR / rel).exists():
+                    broken_refs.append(f"{path.relative_to(REPO_ROOT)} -> VIZ:{rel}")
+            elif not (REPO_ROOT / rel).exists():
+                broken_refs.append(f"{path.relative_to(REPO_ROOT)} -> REPO:{rel}")
+        for m in href_re.finditer(text):
+            rel = m.group(1)
+            if rel.startswith("${") or gh_prefix in rel:
+                continue
+            base_dir = DOCS_DIR if path.parent.name == "slides" else path.parent
+            if not (base_dir / rel).resolve().exists():
+                broken_refs.append(f"{path.relative_to(REPO_ROOT)} -> LOCAL:{rel}")
+
+    assert not broken_refs, "Broken Web PPT references:\n" + "\n".join(broken_refs)

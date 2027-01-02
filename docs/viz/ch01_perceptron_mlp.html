@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.01 퍼셉트론과 MLP | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.01 퍼셉트론과 MLP</h1>
+    <p class="subtitle">단층 퍼셉트론의 선형 분리 원리와 XOR 한계를 확인하고 NumPy 2층 MLP 순전파와 텐서 Shape 검증기를 구축합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표">
+      <div class="kpi"><div class="k-label">기본 연산</div><div class="k-val">z = XW + b</div><div class="k-sub">배치 행렬 곱 순전파</div></div>
+      <div class="kpi"><div class="k-label">XOR 해결 조건</div><div class="k-val">은닉층 ≥ 1</div><div class="k-sub">단층 직선 1개로는 분리 불가</div></div>
+      <div class="kpi"><div class="k-label">Shape 규칙</div><div class="k-val">(B, D_in) @ (D_in, H)</div><div class="k-sub">안쪽 차원 일치 필수</div></div>
+      <div class="kpi"><div class="k-label">검증 모듈</div><div class="k-val">shape_validator</div><div class="k-sub">차원 불일치 조기 차단</div></div>
+    </section>
+    <section class="card">
+      <h2>2층 MLP 순전파 &amp; Shape 흐름 다이어그램</h2>
+      <div class="diag">
+        <svg viewBox="0 0 1080 300" role="img" aria-label="입력 배치에서 은닉층과 출력층을 거쳐 확률 점수까지 계산되는 2층 MLP 순전파 다이어그램">
+          <defs><marker id="v1-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+          <rect x="28" y="96" width="190" height="108" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+          <text x="123" y="138" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#f8fafc">입력 X</text>
+          <text x="123" y="170" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#cbd5e1">shape = (B, D_in)</text>
+          <line x1="220" y1="150" x2="278" y2="150" stroke="#94a3b8" stroke-width="2.6" marker-end="url(#v1-arr)"/>
+
+          <rect x="286" y="96" width="210" height="108" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="391" y="138" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#eff6ff">은닉층 Dense 1</text>
+          <text x="391" y="170" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#bfdbfe">W₁ (D_in, H) + b₁</text>
+          <line x1="498" y1="150" x2="556" y2="150" stroke="#94a3b8" stroke-width="2.6" marker-end="url(#v1-arr)"/>
+
+          <rect x="564" y="96" width="210" height="108" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+          <text x="669" y="138" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#fef3c7">비선형 활성 f(z₁)</text>
+          <text x="669" y="170" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#fde68a">shape = (B, H)</text>
+          <line x1="776" y1="150" x2="834" y2="150" stroke="#94a3b8" stroke-width="2.6" marker-end="url(#v1-arr)"/>
+
+          <rect x="842" y="96" width="210" height="108" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+          <text x="947" y="138" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#ecfdf5">출력층 Dense 2</text>
+          <text x="947" y="170" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#a7f3d0">shape = (B, D_out)</text>
+
+          <rect x="190" y="236" width="700" height="42" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.6"/>
+          <text x="540" y="257" dy="0.35em" text-anchor="middle" font-size="14.5" font-weight="700" fill="#7dd3fc">Shape 불일치 검증: X.shape[1] == W₁.shape[0] · H == W₂.shape[0]</text>
+        </svg>
+      </div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="단층 퍼셉트론과 2층 MLP 비교표">
+        <table>
+          <thead><tr><th scope="col">구분</th><th scope="col">결정 경계</th><th scope="col">AND / OR</th><th scope="col">XOR</th><th scope="col">파라미터 수</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">단층 퍼셉트론</th><td>직선 1개 (선형)</td><td>해결 가능</td><td>해결 불가</td><td>D_in + 1</td></tr>
+            <tr><th scope="row">2층 MLP</th><td>직선 조합 (비선형)</td><td>해결 가능</td><td>해결 가능</td><td>D_in·H + H + H·D_out + D_out</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch01_perceptron_mlp/L1_intro/01_single_perceptron.ipynb" target="_blank" rel="noopener noreferrer">📓 01 단층 퍼셉트론 ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch01_perceptron_mlp/L1_intro/02_xor_limitation.ipynb" target="_blank" rel="noopener noreferrer">📓 02 XOR 한계 ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch01_perceptron_mlp/L1_intro/03_numpy_mlp_forward.ipynb" target="_blank" rel="noopener noreferrer">📓 03 NumPy MLP ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch01_perceptron_mlp/L2_practice/mlp_layer_module.py" target="_blank" rel="noopener noreferrer">🛠️ mlp_layer_module.py ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch01_perceptron_mlp/L2_practice/shape_validator.py" target="_blank" rel="noopener noreferrer">🛠️ shape_validator.py ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/docs/ch01_perceptron_mlp.md" target="_blank" rel="noopener noreferrer">📖 Ch.01 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

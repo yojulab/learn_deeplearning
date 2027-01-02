@@ -1,10 +1,10 @@
-name: Book 1 CI (learn_dl_cnn_core)
+name: CI (learn_dl_cnn_core)
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
-    branches: [main, develop]
+    branches: [main]
 
 jobs:
   verify:

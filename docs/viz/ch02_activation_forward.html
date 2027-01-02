@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.02 활성화 함수와 순전파 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.02 활성화 함수와 순전파</h1>
+    <p class="subtitle">Sigmoid/Tanh의 포화 현상, ReLU 변형의 음수 처리, 그리고 수치 안정화된 Softmax 확률 변환을 비교합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표">
+      <div class="kpi"><div class="k-label">은닉층 기본</div><div class="k-val">ReLU</div><div class="k-sub">양수 기울기 = 1.0</div></div>
+      <div class="kpi"><div class="k-label">Dead ReLU 보완</div><div class="k-val">LeakyReLU</div><div class="k-sub">음수 구간 α 기울기 유지</div></div>
+      <div class="kpi"><div class="k-label">이진 분류 출력</div><div class="k-val">Sigmoid</div><div class="k-sub">범위 (0, 1) 확률</div></div>
+      <div class="kpi"><div class="k-label">다중 분류 안정화</div><div class="k-val">z - max(z)</div><div class="k-sub">exp 오버플로우 차단</div></div>
+    </section>
+    <section class="card">
+      <h2>목적별 활성화 함수 4분기 선택 다이어그램</h2>
+      <div class="diag">
+        <svg viewBox="0 0 1080 392" role="img" aria-label="Ch.02 목적별 활성화 함수 4분기 선택 다이어그램">
+          <defs><marker id="v2-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+          <rect x="28" y="148" width="230" height="96" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+          <text x="143" y="182" dy="0.35em" text-anchor="middle" font-size="18" font-weight="800" fill="#f8fafc">선형 출력 z</text>
+          <text x="143" y="212" dy="0.35em" text-anchor="middle" font-size="14" font-weight="600" fill="#cbd5e1">어느 층에서 쓰나요?</text>
+
+          <path d="M 260 196 C 320 196, 310 56, 360 56 L 680 56" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v2-arr)"/>
+          <path d="M 260 196 C 320 196, 310 149, 360 149 L 680 149" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v2-arr)"/>
+          <path d="M 260 196 C 320 196, 310 242, 360 242 L 680 242" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v2-arr)"/>
+          <path d="M 260 196 C 320 196, 310 335, 360 335 L 680 335" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v2-arr)"/>
+
+          <rect x="420" y="39" width="200" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+          <text x="520" y="56" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#e2e8f0">이진 분류 출력</text>
+          <rect x="420" y="132" width="200" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+          <text x="520" y="149" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#e2e8f0">기본 은닉층</text>
+          <rect x="420" y="225" width="200" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+          <text x="520" y="242" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#e2e8f0">Dead ReLU 보완</text>
+          <rect x="420" y="318" width="200" height="34" rx="17" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+          <text x="520" y="335" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#e2e8f0">다중 분류 출력</text>
+
+          <rect x="690" y="20" width="350" height="72" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="865" y="45" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#eff6ff">Sigmoid (0 ~ 1)</text>
+          <text x="865" y="72" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#bfdbfe">깊은 은닉층 사용 시 소실 주의</text>
+
+          <rect x="690" y="113" width="350" height="72" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+          <text x="865" y="138" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#ecfdf5">ReLU (max(0, z))</text>
+          <text x="865" y="165" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#a7f3d0">빠른 연산 · 양수 기울기 1</text>
+
+          <rect x="690" y="206" width="350" height="72" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+          <text x="865" y="231" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#fef3c7">LeakyReLU / GELU</text>
+          <text x="865" y="258" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#fde68a">음수 구간 미세 기울기 보존</text>
+
+          <rect x="690" y="299" width="350" height="72" rx="14" fill="#281e4e" stroke="#a78bfa" stroke-width="2.2"/>
+          <text x="865" y="324" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#f5f3ff">Stable Softmax</text>
+          <text x="865" y="351" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ddd6fe">exp(z - max(z))로 확률 합 = 1</text>
+        </svg>
+      </div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="활성화 함수 비교표">
+        <table>
+          <thead><tr><th scope="col">함수</th><th scope="col">출력 범위</th><th scope="col">장점</th><th scope="col">주의할 점</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Sigmoid</th><td>(0, 1)</td><td>이진 확률 해석 용이</td><td>양 끝 포화 · 기울기 소실</td></tr>
+            <tr><th scope="row">Tanh</th><td>(-1, 1)</td><td>0 중심 출력</td><td>여전히 포화 구간 존재</td></tr>
+            <tr><th scope="row">ReLU</th><td>[0, ∞)</td><td>빠른 학습 · 희소 활성화</td><td>Dead ReLU 발생 가능</td></tr>
+            <tr><th scope="row">Softmax</th><td>(0, 1), Σ=1</td><td>다중 클래스 확률 분포</td><td>최댓값 차감 미적용 시 overflow</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch02_activation_forward/L1_intro/01_sigmoid_tanh.ipynb" target="_blank" rel="noopener noreferrer">📓 01 Sigmoid/Tanh ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch02_activation_forward/L1_intro/02_relu_variants.ipynb" target="_blank" rel="noopener noreferrer">📓 02 ReLU 변형 ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch02_activation_forward/L1_intro/03_softmax_probability.ipynb" target="_blank" rel="noopener noreferrer">📓 03 Softmax ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch02_activation_forward/L2_practice/activation_benchmark.py" target="_blank" rel="noopener noreferrer">🛠️ activation_benchmark.py ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch02_activation_forward/L2_practice/multiclass_predictor.py" target="_blank" rel="noopener noreferrer">🛠️ multiclass_predictor.py ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/docs/ch02_activation_forward.md" target="_blank" rel="noopener noreferrer">📖 Ch.02 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

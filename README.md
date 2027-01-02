@@ -1,8 +1,9 @@
-# Book 1. 딥러닝 기초 & CNN 원리 (`learn_dl_cnn_core`)
+# 딥러닝 기초 & CNN 원리 (`learn_dl_cnn_core`)
 
-> **AI 엔지니어 취업 준비생 대상 실전 강의 실습 저장소 & 교안 (웹 PPT는 추후 진행)**  
+> **AI 엔지니어 취업 준비생 대상 실전 강의 실습 저장소 & 교안 · GitHub Pages 웹 PPT**  
 > 퍼셉트론·역전파·PyTorch 기초 → MNIST MLP → CNN 핵심 연산·수용영역 → 제조 외관 결함 이미지 분류·Grad-CAM XAI·MLflow 실험 추적까지 **단일 저장소 완주 구조**로 구성했습니다.
 
+- **웹 PPT (GitHub Pages)**: [홈 포털](https://yojulab.github.io/learn_dl_cnn_core/) · [프롤로그 (4장)](https://yojulab.github.io/learn_dl_cnn_core/prologue.html) · [메인 강의 (32장)](https://yojulab.github.io/learn_dl_cnn_core/lecture.html) · [발표자 창](https://yojulab.github.io/learn_dl_cnn_core/presenter.html)
 - **연계 강의**: Part 2-2. 딥러닝 원리이해 (6일 / 48시간) 및 전 파트 딥러닝 기초 참조
 - **도메인 컨텍스트**: 제조·설비 외관 검사(`normal`, `scratch`, `dent`, `stain`) 및 일반 이미지 분류(MNIST/합성 숫자 10클래스)
 - **이전 저장소 자산**: 기존 NumPy 4챕터와 구 강의 코드는 [`etc/README.md`](./etc/README.md)에 안전하게 아카이브했습니다.

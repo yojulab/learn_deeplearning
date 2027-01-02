@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.06 이미지 분류 · Grad-CAM XAI · MLflow | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.06 이미지 분류 · Grad-CAM XAI · MLflow</h1>
+    <p class="subtitle">혼동행렬과 Macro-F1으로 불균형 결함 성능을 검증하고, Grad-CAM으로 오분류 원인을 해석한 뒤 MLflow SQLite에 실험을 기록합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표">
+      <div class="kpi"><div class="k-label">대상 클래스</div><div class="k-val">4종 결함</div><div class="k-sub">normal · scratch · dent · stain</div></div>
+      <div class="kpi"><div class="k-label">핵심 평가 지표</div><div class="k-val">Macro-F1</div><div class="k-sub">소수 불량 누락 방지</div></div>
+      <div class="kpi"><div class="k-label">설명가능 AI</div><div class="k-val">Grad-CAM</div><div class="k-sub">오분류 히트맵 시각화</div></div>
+      <div class="kpi"><div class="k-label">실험 추적</div><div class="k-val">MLflow SQLite</div><div class="k-sub">오프라인 로컬 추적 지원</div></div>
+    </section>
+    <section class="card">
+      <h2>평가 · XAI · 실험 추적 4단계 파이프라인</h2>
+      <div class="diag">
+        <svg viewBox="0 0 1080 280" role="img" aria-label="학습 및 평가 분리, 혼동행렬 및 Macro-F1, Grad-CAM 히트맵 분석, MLflow SQLite 기록 4단계 다이어그램">
+          <defs><marker id="v6-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+          <rect x="30" y="86" width="218" height="108" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="139" y="128" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#eff6ff">1. Train / Eval</text>
+          <text x="139" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#bfdbfe">누수 없는 검증 분리</text>
+          <line x1="250" y1="140" x2="294" y2="140" stroke="#94a3b8" stroke-width="2.6" marker-end="url(#v6-arr)"/>
+
+          <rect x="302" y="86" width="218" height="108" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+          <text x="411" y="128" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#fef3c7">2. 혼동행렬 · F1</text>
+          <text x="411" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#fde68a">Macro-F1 · Recall</text>
+          <line x1="522" y1="140" x2="566" y2="140" stroke="#94a3b8" stroke-width="2.6" marker-end="url(#v6-arr)"/>
+
+          <rect x="574" y="86" width="218" height="108" rx="14" fill="#281e4e" stroke="#a78bfa" stroke-width="2.2"/>
+          <text x="683" y="128" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#f5f3ff">3. Grad-CAM</text>
+          <text x="683" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ddd6fe">오분류 근거 히트맵</text>
+          <line x1="794" y1="140" x2="838" y2="140" stroke="#94a3b8" stroke-width="2.6" marker-end="url(#v6-arr)"/>
+
+          <rect x="846" y="86" width="204" height="108" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+          <text x="948" y="128" dy="0.35em" text-anchor="middle" font-size="17" font-weight="800" fill="#ecfdf5">4. MLflow 기록</text>
+          <text x="948" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#a7f3d0">SQLite Run · 지표</text>
+
+          <rect x="200" y="220" width="680" height="40" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.6"/>
+          <text x="540" y="240" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#7dd3fc">분석 루틴: 혼동행렬 패턴 발견 → Grad-CAM 확인 → 데이터·모델 개선 → MLflow 비교</text>
+        </svg>
+      </div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표 (분류 평가 지표)</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="분류 평가 지표 비교표">
+        <table>
+          <thead><tr><th scope="col">지표</th><th scope="col">의미</th><th scope="col">주의할 점</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Accuracy</th><td>전체 중 맞춘 비율</td><td>불량률 낮은 공정에서 착시 발생</td></tr>
+            <tr><th scope="row">Precision</th><td>불량 예측 중 진짜 불량</td><td>낮으면 정상품 과검 폐기 증가</td></tr>
+            <tr><th scope="row">Recall</th><td>실제 불량 중 탐지 비율</td><td>낮으면 불량품 고객 유출</td></tr>
+            <tr><th scope="row">Macro-F1</th><td>클래스별 F1 동등 평균</td><td>제조 4클래스 불균형 표준 지표</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch06_classification_xai/L1_intro/01_train_eval_pipeline.ipynb" target="_blank" rel="noopener noreferrer">📓 01 Train/Eval ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch06_classification_xai/L1_intro/02_confusion_matrix_f1.ipynb" target="_blank" rel="noopener noreferrer">📓 02 혼동행렬/F1 ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch06_classification_xai/L2_practice/gradcam_error_analyzer.py" target="_blank" rel="noopener noreferrer">🛠️ gradcam_error_analyzer.py ↗</a>
+        <a class="pill" style="background:rgba(139,92,246,.2);color:#ddd6fe;border:1px solid rgba(167,139,250,.45)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch06_classification_xai/L3_advanced/mlflow_cnn_experiment.py" target="_blank" rel="noopener noreferrer">🚀 mlflow_cnn_experiment.py ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/docs/ch06_classification_xai.md" target="_blank" rel="noopener noreferrer">📖 Ch.06 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

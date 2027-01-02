@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.05 CNN 핵심 연산 원리 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.05 CNN 핵심 연산 원리</h1>
+    <p class="subtitle">Conv2d·Padding·Stride·Pooling으로 공간 특징을 추출하고, 수용영역(RF)과 ResBlock vs Depthwise FLOPs를 분석합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표">
+      <div class="kpi"><div class="k-label">출력 크기 공식</div><div class="k-val">(I+2P-K)/S + 1</div><div class="k-sub">shape 에러 사전 방지</div></div>
+      <div class="kpi"><div class="k-label">핵심 설계 지표</div><div class="k-val">수용영역 (RF)</div><div class="k-sub">결함 크기보다 RF 확대</div></div>
+      <div class="kpi"><div class="k-label">깊은 망 안정화</div><div class="k-val">ResBlock</div><div class="k-sub">y = F(x) + x 잔차 연결</div></div>
+      <div class="kpi"><div class="k-label">경량화 블록</div><div class="k-val">DWConv</div><div class="k-sub">FLOPs 약 1/8 ~ 1/9</div></div>
+    </section>
+    <section class="card">
+      <h2>CNN 특징 추출 &amp; 수용영역 확장 다이어그램</h2>
+      <div class="diag">
+        <svg viewBox="0 0 1080 280" role="img" aria-label="입력 이미지에서 Conv2d, Pooling, ResBlock/DWConv, GAP 분류 헤드까지의 CNN 파이프라인">
+          <defs><marker id="v5-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+          <rect x="20" y="88" width="176" height="104" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+          <text x="108" y="128" dy="0.35em" text-anchor="middle" font-size="16" font-weight="800" fill="#f8fafc">입력 이미지</text>
+          <text x="108" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#cbd5e1">(B, 3, H, W)</text>
+          <line x1="198" y1="140" x2="232" y2="140" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v5-arr)"/>
+
+          <rect x="238" y="88" width="176" height="104" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="326" y="128" dy="0.35em" text-anchor="middle" font-size="16" font-weight="800" fill="#eff6ff">Conv2d 3×3</text>
+          <text x="326" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#bfdbfe">엣지·질감 필터</text>
+          <line x1="416" y1="140" x2="450" y2="140" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v5-arr)"/>
+
+          <rect x="456" y="88" width="176" height="104" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+          <text x="544" y="128" dy="0.35em" text-anchor="middle" font-size="16" font-weight="800" fill="#fef3c7">MaxPool 2×2</text>
+          <text x="544" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#fde68a">해상도 ↓ · RF ↑</text>
+          <line x1="634" y1="140" x2="668" y2="140" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v5-arr)"/>
+
+          <rect x="674" y="88" width="176" height="104" rx="14" fill="#281e4e" stroke="#a78bfa" stroke-width="2.2"/>
+          <text x="762" y="128" dy="0.35em" text-anchor="middle" font-size="16" font-weight="800" fill="#f5f3ff">Res / DWConv</text>
+          <text x="762" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ddd6fe">안정성·경량화</text>
+          <line x1="852" y1="140" x2="886" y2="140" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v5-arr)"/>
+
+          <rect x="892" y="88" width="168" height="104" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+          <text x="976" y="128" dy="0.35em" text-anchor="middle" font-size="16" font-weight="800" fill="#ecfdf5">GAP + Linear</text>
+          <text x="976" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#a7f3d0">4클래스 Logits</text>
+
+          <rect x="200" y="220" width="680" height="40" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.6"/>
+          <text x="540" y="240" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#7dd3fc">3×3 커널 2층 = 5×5 수용영역(RF) · 더 적은 파라미터와 더 풍부한 비선형성</text>
+        </svg>
+      </div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표 (CNN 블록 3종)</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="CNN 블록 비교표">
+        <table>
+          <thead><tr><th scope="col">블록</th><th scope="col">구조</th><th scope="col">연산량 (FLOPs)</th><th scope="col">장점</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">표준 Conv2d</th><td>3×3 공간·채널 통합 연산</td><td>기준 (100%)</td><td>구현 단순</td></tr>
+            <tr><th scope="row">ResBlock</th><td>F(x) + x 스킵 연결</td><td>기준과 유사</td><td>깊은 망 기울기 전달</td></tr>
+            <tr><th scope="row">DWConv (Separable)</th><td>Depthwise 3×3 + Pointwise 1×1</td><td>약 1/8 ~ 1/9</td><td>엣지·모바일 경량화</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch05_cnn_core/L1_intro/01_conv2d_operation.ipynb" target="_blank" rel="noopener noreferrer">📓 01 Conv2d ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch05_cnn_core/L1_intro/02_pooling_layers.ipynb" target="_blank" rel="noopener noreferrer">📓 02 Pooling ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch05_cnn_core/L1_intro/03_feature_map_viz.ipynb" target="_blank" rel="noopener noreferrer">📓 03 특성맵 시각화 ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch05_cnn_core/L2_practice/custom_cnn_classifier.py" target="_blank" rel="noopener noreferrer">🛠️ custom_cnn_classifier.py ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch05_cnn_core/L2_practice/receptive_field_calc.py" target="_blank" rel="noopener noreferrer">🛠️ receptive_field_calc.py ↗</a>
+        <a class="pill" style="background:rgba(139,92,246,.2);color:#ddd6fe;border:1px solid rgba(167,139,250,.45)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch05_cnn_core/L3_advanced/resblock_vs_depthwise_flops.py" target="_blank" rel="noopener noreferrer">🚀 ResBlock/DWConv FLOPs ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/docs/ch05_cnn_core.md" target="_blank" rel="noopener noreferrer">📖 Ch.05 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.03 손실함수·경사하강법·역전파 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+    :where(a):focus-visible { outline: 3px solid #4be3a6; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.03 손실함수 · 경사하강법 · 역전파</h1>
+    <p class="subtitle">수치 미분으로 수동 역전파 버그를 검증하고, 20층 기울기 소실 진단과 옵티마이저 궤적 차이를 비교합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 요약 지표">
+      <div class="kpi"><div class="k-label">분류 손실 표준</div><div class="k-val">Cross-Entropy</div><div class="k-sub">회귀는 MSE 사용</div></div>
+      <div class="kpi"><div class="k-label">기울기 검증 기준</div><div class="k-val">오차 &lt; 1e-5</div><div class="k-sub">수동 역전파 vs Autograd</div></div>
+      <div class="kpi"><div class="k-label">깊은 망 진단</div><div class="k-val">20층 norm 로그</div><div class="k-sub">Sigmoid vs ReLU 비교</div></div>
+      <div class="kpi"><div class="k-label">옵티마이저 비교</div><div class="k-val">SGD / Adam</div><div class="k-sub">Momentum 포함 수렴 궤적</div></div>
+    </section>
+    <section class="card">
+      <h2>역전파 &amp; 기울기 검증 흐름 다이어그램</h2>
+      <div class="diag">
+        <svg viewBox="0 0 1080 280" role="img" aria-label="순전파, 손실 계산, 역전파, Autograd 검증, 가중치 갱신 5단계 다이어그램">
+          <defs><marker id="v3-arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+          <rect x="20" y="88" width="176" height="104" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="108" y="128" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#eff6ff">1. 순전파</text>
+          <text x="108" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#bfdbfe">예측값 ŷ 계산</text>
+          <line x1="198" y1="140" x2="232" y2="140" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v3-arr)"/>
+
+          <rect x="238" y="88" width="176" height="104" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+          <text x="326" y="128" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#fef3c7">2. 손실 계산</text>
+          <text x="326" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#fde68a">MSE / CE Loss</text>
+          <line x1="416" y1="140" x2="450" y2="140" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v3-arr)"/>
+
+          <rect x="456" y="88" width="176" height="104" rx="14" fill="#281e4e" stroke="#a78bfa" stroke-width="2.2"/>
+          <text x="544" y="128" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#f5f3ff">3. 역전파</text>
+          <text x="544" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#ddd6fe">연쇄법칙 dW</text>
+          <line x1="634" y1="140" x2="668" y2="140" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v3-arr)"/>
+
+          <rect x="674" y="88" width="176" height="104" rx="14" fill="#10343a" stroke="#2dd4bf" stroke-width="2.2"/>
+          <text x="762" y="128" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#f0fdfa">4. 오차 검증</text>
+          <text x="762" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#99f6e4">수치미분·Autograd</text>
+          <line x1="852" y1="140" x2="886" y2="140" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#v3-arr)"/>
+
+          <rect x="892" y="88" width="168" height="104" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+          <text x="976" y="128" dy="0.35em" text-anchor="middle" font-size="16.5" font-weight="800" fill="#ecfdf5">5. 갱신</text>
+          <text x="976" y="160" dy="0.35em" text-anchor="middle" font-size="13.5" font-weight="600" fill="#a7f3d0">W ← W - η·dW</text>
+
+          <rect x="200" y="220" width="680" height="40" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.6"/>
+          <text x="540" y="240" dy="0.35em" text-anchor="middle" font-size="14" font-weight="700" fill="#7dd3fc">기울기 소실 진단: 층이 깊어질수록 dW의 L2 norm이 0으로 수렴하는지 확인</text>
+        </svg>
+      </div>
+    </section>
+    <section class="card">
+      <h2>핵심 비교표 (옵티마이저 3종)</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="옵티마이저 3종 비교표">
+        <table>
+          <thead><tr><th scope="col">옵티마이저</th><th scope="col">핵심 아이디어</th><th scope="col">장점</th><th scope="col">추천 상황</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">SGD</th><td>현재 기울기 방향으로 일정 보폭</td><td>메모리 최소 · 일반화 양호</td><td>정밀 LR 스케줄링 CNN</td></tr>
+            <tr><th scope="row">Momentum</th><td>이전 이동 속도에 관성 누적</td><td>지그재그 진동 완화</td><td>대규모 비전 학습</td></tr>
+            <tr><th scope="row">Adam / AdamW</th><td>적응형 학습률 + 모멘텀</td><td>빠른 초기 수렴</td><td>입문 · 프로토타입 기본값</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch03_loss_backprop/L1_intro/01_mse_cross_entropy.ipynb" target="_blank" rel="noopener noreferrer">📓 01 MSE/CE ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch03_loss_backprop/L1_intro/02_numerical_gradient.ipynb" target="_blank" rel="noopener noreferrer">📓 02 수치미분 ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch03_loss_backprop/L1_intro/03_manual_backprop_2layer.ipynb" target="_blank" rel="noopener noreferrer">📓 03 수동 역전파 ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch03_loss_backprop/L2_practice/autograd_verifier.py" target="_blank" rel="noopener noreferrer">🛠️ autograd_verifier.py ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch03_loss_backprop/L2_practice/gradient_vanishing_logger.py" target="_blank" rel="noopener noreferrer">🛠️ gradient_vanishing_logger.py ↗</a>
+        <a class="pill" style="background:rgba(139,92,246,.2);color:#ddd6fe;border:1px solid rgba(167,139,250,.45)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch03_loss_backprop/L3_advanced/optimizer_trajectory_compare.py" target="_blank" rel="noopener noreferrer">🚀 optimizer 비교 ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/docs/ch03_loss_backprop.md" target="_blank" rel="noopener noreferrer">📖 Ch.03 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

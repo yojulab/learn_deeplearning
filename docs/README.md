@@ -1,6 +1,9 @@
-# `docs/` — Book 1 5단 구성 강의 교안 허브
+# `docs/` — 딥러닝 기초 & CNN 원리 5단 구성 교안 & 웹 PPT 허브
 
-모든 교안(`ch01`~`ch06`)은 AI 엔지니어 취업 준비생 눈높이에 맞춰 동일한 **5단 구성**으로 작성되었습니다.
+모든 교안(`ch01`~`ch06`)은 AI 엔지니어 취업 준비생 눈높이에 맞춰 동일한 **5단 구성**으로 작성되었으며, 순수 SVG 기반 GitHub Pages 웹 PPT와 챕터별 시각화 대시보드(`viz/`)를 함께 제공합니다.
+
+- **웹 PPT 바로가기**: [홈 포털 (index.html)](./index.html) · [프롤로그 (prologue.html)](./prologue.html) · [메인 강의 (lecture.html)](./lecture.html) · [발표자 창 (presenter.html)](./presenter.html)
+- **GitHub Pages 배포**: `https://yojulab.github.io/learn_dl_cnn_core/`
 
 ## 1. 교안 5단 학습 구조
 
