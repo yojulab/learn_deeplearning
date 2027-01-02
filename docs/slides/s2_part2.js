@@ -230,9 +230,9 @@
       });
       A(diag, 'up', 0.08, { dur: 0.4 });
 
-      const left = card(el, { x: 100, y: 482, w: 840, h: 404, pad: 22 });
-      left.innerHTML = `<div class="h4" style="margin-bottom:12px">초급자가 가장 자주 놓치는 4줄 규칙</div>
-        <div class="mini-card-grid" style="grid-template-columns:repeat(2,1fr);gap:12px">
+      const left = card(el, { x: 100, y: 482, w: 840, h: 404, pad: 24 });
+      left.innerHTML = `<div class="h4" style="margin-bottom:14px">초급자가 가장 자주 놓치는 4줄 규칙</div>
+        <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
           <div class="mini-card"><strong>1. 왜 쓰나? (재현 학습·복구)</strong><span>OCR 숫자 인식·장기 학습 시 실험 재현과 장애 후 복구를 보장합니다.</span></div>
           <div class="mini-card"><strong>2. 이전 한계: 수동 루프·하드코딩</strong><span>NumPy는 GPU 가속이 어렵고 설정 혼재·중단 시 재학습 비용이 큽니다.</span></div>
           <div class="mini-card"><strong>3. 해결: YAML · Resume · AMP</strong><span>설정 분리·<code>best/last.pt</code> 저장·혼합 정밀도로 속도와 안정성을 확보합니다.</span></div>

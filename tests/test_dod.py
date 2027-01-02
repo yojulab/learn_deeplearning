@@ -311,7 +311,7 @@ def test_web_ppt_and_workflows_dod() -> None:
             if rel.startswith("${") or gh_prefix in rel:
                 continue
             base_dir = DOCS_DIR if path.parent.name == "slides" else path.parent
-            if not (base_dir / rel).resolve().exists():
+            if not (base_dir / rel.split("?", 1)[0]).resolve().exists():
                 broken_refs.append(f"{path.relative_to(REPO_ROOT)} -> LOCAL:{rel}")
 
     assert not broken_refs, "Broken Web PPT references:\n" + "\n".join(broken_refs)
