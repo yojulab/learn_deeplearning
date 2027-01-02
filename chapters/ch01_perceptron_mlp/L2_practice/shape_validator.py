@@ -10,6 +10,7 @@ from typing import Any
 
 import numpy as np
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -139,9 +140,14 @@ def run_validation_suite() -> list[dict[str, Any]]:
     out_ok = safe_linear_forward(x_ok, w_valid, b_valid, layer_name="fc1_valid")
     cases.append({"case": "valid_2d_batch", "status": "PASS", "out_shape": list(out_ok.shape)})
 
-    # 2~5. 의도적 오류 케이스 검증
+    # 2~5. 의도적 오류 케이스 검증 (4D 미평탄화, 1D 배치축 누락, 전치 가중치, 편향 불일치)
     bad_inputs: list[tuple[str, np.ndarray, np.ndarray, np.ndarray]] = [
-        ("unflattened_4d_image", rng.normal(size=(8, 1, 28, 28)).astype(np.float32), w_valid, b_valid),
+        (
+            "unflattened_4d_image",
+            rng.normal(size=(8, 1, 28, 28)).astype(np.float32),
+            w_valid,
+            b_valid,
+        ),
         ("missing_batch_1d", rng.normal(size=(784,)).astype(np.float32), w_valid, b_valid),
         ("transposed_weight", x_ok, w_valid.T, b_valid),
         ("mismatched_bias", x_ok, w_valid, np.zeros((64,), dtype=np.float32)),

@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -108,7 +109,9 @@ def plot_lr_and_grad_norms(
 
     axes[1].plot(steps, pre_clip_norms, label="Pre-clip Norm", alpha=0.8)
     axes[1].plot(steps, post_clip_norms, label="Post-clip Norm", linestyle="--")
-    axes[1].axhline(max_grad_norm, color="crimson", linestyle=":", label=f"Clip Max ({max_grad_norm})")
+    axes[1].axhline(
+        max_grad_norm, color="crimson", linestyle=":", label=f"Clip Max ({max_grad_norm})"
+    )
     axes[1].set_title("Gradient Norm Before/After Clipping")
     axes[1].set_xlabel("Optimizer Step")
     axes[1].set_ylabel("L2 Norm")
@@ -141,8 +144,12 @@ def main() -> None:
     n_samples = 160 if args.dry_run else 600
     images, labels = make_synthetic_mnist(n_samples=n_samples, image_size=28, seed=DEFAULT_SEED)
     split = int(n_samples * 0.8)
-    train_loader = DataLoader(TensorDataset(images[:split], labels[:split]), batch_size=32, shuffle=True)
-    val_loader = DataLoader(TensorDataset(images[split:], labels[split:]), batch_size=32, shuffle=False)
+    train_loader = DataLoader(
+        TensorDataset(images[:split], labels[:split]), batch_size=32, shuffle=True
+    )
+    val_loader = DataLoader(
+        TensorDataset(images[split:], labels[split:]), batch_size=32, shuffle=False
+    )
 
     model = ResidualMLP(hidden_dim=256, num_classes=10).to(device)
     criterion = nn.CrossEntropyLoss()
@@ -176,6 +183,7 @@ def main() -> None:
                     logits = model(x)  # (B, 10)
                     loss = criterion(logits, y)
 
+                # 혼합 정밀도(AMP)로 순전파 메모리·연산 효율을 높이고 기울기는 클리핑 전 unscale
                 scaler.scale(loss).backward()
                 scaler.unscale_(optimizer)
                 pre_norm = float(nn.utils.clip_grad_norm_(model.parameters(), args.max_grad_norm))
@@ -207,7 +215,9 @@ def main() -> None:
             with torch.no_grad():
                 for x, y in val_loader:
                     x, y = x.to(device), y.to(device)
-                    with torch.amp.autocast(device_type=device.type, dtype=amp_dtype, enabled=use_amp):
+                    with torch.amp.autocast(
+                        device_type=device.type, dtype=amp_dtype, enabled=use_amp
+                    ):
                         logits = model(x)  # (B, 10)
                         loss = criterion(logits, y)
                     preds = logits.argmax(dim=1)  # (B,)

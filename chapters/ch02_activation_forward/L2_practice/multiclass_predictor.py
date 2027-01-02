@@ -14,6 +14,7 @@ matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -101,8 +102,10 @@ class MulticlassPredictor:
         return records
 
 
-def build_prototype_logits(images: np.ndarray, labels: np.ndarray, num_classes: int) -> np.ndarray:
-    """외관 검사 이미지 배치 (B, 3, H, W)와 클래스 평균 프로토타입 내적으로 로짓 (B, C)을 생성합니다."""
+def build_prototype_logits(
+    images: np.ndarray, labels: np.ndarray, num_classes: int
+) -> np.ndarray:
+    """표면 결함 이미지 (B, 3, H, W)와 클래스 프로토타입 내적으로 로짓 (B, C)을 생성합니다."""
     batch_size = images.shape[0]
     flat = images.reshape(batch_size, -1).astype(np.float64)  # flat: (B, D)
     flat_centered = flat - np.mean(flat, axis=1, keepdims=True)
@@ -176,7 +179,9 @@ def main() -> None:
     images = images_t.numpy()  # images: (B, 3, 32, 32)
     labels = labels_t.numpy()  # labels: (B,)
 
-    logits = build_prototype_logits(images, labels, num_classes=len(class_names))  # logits: (B, 4)
+    logits = build_prototype_logits(
+        images, labels, num_classes=len(class_names)
+    )  # logits: (B, 4)
     predictor = MulticlassPredictor(class_names=class_names, temperature=args.temperature)
 
     top_k_results: list[dict[str, Any]] = []

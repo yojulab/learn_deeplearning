@@ -13,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 안전하게 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -20,7 +21,11 @@ import numpy as np
 
 def get_output_dir() -> Path:
     """실행 환경에 맞는 결과 저장 디렉터리를 반환합니다."""
-    base = Path(__file__).resolve().parent / "outputs" if "__file__" in globals() else Path("outputs")
+    base = (
+        Path(__file__).resolve().parent / "outputs"
+        if "__file__" in globals()
+        else Path("outputs")
+    )
     base.mkdir(parents=True, exist_ok=True)
     return base
 
@@ -42,8 +47,11 @@ def init_two_layer_params(
     seed: int = 42,
 ) -> dict[str, np.ndarray]:
     """ReLU 은닉층에 적합한 He 초기화 파라미터 딕셔너리를 생성합니다."""
-    rng = np.random.default_rng(seed)
-    w1 = rng.normal(0.0, np.sqrt(2.0 / d_in), size=(d_in, hidden_dim)).astype(np.float32)  # w1: (D_in, H)
+    rng = np.random.default_rng(seed)  # 난수 시드 고정으로 초기화 결과 재현
+    # He 초기화 표준편차 sqrt(2 / d_in): ReLU 통과 후 분산이 급격히 줄어드는 현상을 완화
+    w1 = rng.normal(0.0, np.sqrt(2.0 / d_in), size=(d_in, hidden_dim)).astype(
+        np.float32
+    )  # w1: (D_in, H)
     b1 = np.zeros((hidden_dim,), dtype=np.float32)  # b1: (H,)
     w2 = rng.normal(0.0, np.sqrt(2.0 / hidden_dim), size=(hidden_dim, num_classes)).astype(
         np.float32
@@ -67,7 +75,8 @@ def forward_two_layer_mlp(
 
     if verbose:
         print(
-            f"Forward Trace | x={x.shape} -> z1={z1.shape} -> a1={a1.shape} -> logits={logits.shape}"
+            f"Forward Trace | x={x.shape} -> z1={z1.shape} "
+            f"-> a1={a1.shape} -> logits={logits.shape}"
         )
 
     cache = {"z1": z1, "a1": a1, "logits": logits}
@@ -117,7 +126,9 @@ def main() -> None:
     """다양한 배치 크기에 대해 2층 MLP 순전파 Shape과 파라미터 수를 출력합니다."""
     args = parse_args()
     d_in, hidden_dim, num_classes = 784, 128, 10
-    params = init_two_layer_params(d_in=d_in, hidden_dim=hidden_dim, num_classes=num_classes, seed=42)
+    params = init_two_layer_params(
+        d_in=d_in, hidden_dim=hidden_dim, num_classes=num_classes, seed=42
+    )
     total_params = sum(arr.size for arr in params.values())
     print(f"Total parameters: {total_params:,} (D_in={d_in}, H={hidden_dim}, C={num_classes})")
 
@@ -127,7 +138,8 @@ def main() -> None:
 
     for _ in range(max(1, args.epochs)):
         for bs in batch_sizes:
-            x_batch = rng.normal(0.0, 1.0, size=(bs, d_in)).astype(np.float32)  # x_batch: (B, 784)
+            # dtype float32는 딥러닝 표준 정밀도(메모리·속도 균형)
+            x_batch = rng.normal(0.0, 1.0, size=(bs, d_in)).astype(np.float32)  # (B, 784)
             logits, last_cache = forward_two_layer_mlp(x_batch, params, verbose=True)
             assert logits.shape == (bs, num_classes)
 

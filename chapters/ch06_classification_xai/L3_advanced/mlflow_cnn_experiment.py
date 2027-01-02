@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -203,13 +204,20 @@ def main() -> None:
         seed=DEFAULT_SEED,
     )
     split = int(0.8 * len(images))
-    train_loader = DataLoader(TensorDataset(images[:split], labels[:split]), batch_size=24, shuffle=True)
-    val_loader = DataLoader(TensorDataset(images[split:], labels[split:]), batch_size=24, shuffle=False)
+    train_loader = DataLoader(
+        TensorDataset(images[:split], labels[:split]), batch_size=24, shuffle=True
+    )
+    val_loader = DataLoader(
+        TensorDataset(images[split:], labels[split:]), batch_size=24, shuffle=False
+    )
 
-    model = TrackedDefectCNN(num_classes=len(class_names), base_channels=args.base_channels).to(device)
+    model = TrackedDefectCNN(
+        num_classes=len(class_names), base_channels=args.base_channels
+    ).to(device)
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
 
+    # 외부 MLflow 서버 없이도 로컬 SQLite 백엔드와 아티팩트 폴더로 실험을 추적
     tracking_uri = f"sqlite:///{(MLFLOW_DIR / 'mlflow.db').as_posix()}"
     mlflow.set_tracking_uri(tracking_uri)
     if mlflow.get_experiment_by_name(args.experiment_name) is None:
@@ -239,7 +247,9 @@ def main() -> None:
         with timer("mlflow_cnn_train") as t_stats:
             for epoch in range(1, epochs + 1):
                 tr_loss, tr_acc, _, _ = run_epoch(model, train_loader, criterion, device, optimizer)
-                va_loss, va_acc, y_true, y_pred = run_epoch(model, val_loader, criterion, device, None)
+                va_loss, va_acc, y_true, y_pred = run_epoch(
+                    model, val_loader, criterion, device, None
+                )
                 train_losses.append(tr_loss)
                 val_losses.append(va_loss)
                 train_accs.append(tr_acc)

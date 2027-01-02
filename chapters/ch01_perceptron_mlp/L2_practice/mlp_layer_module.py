@@ -14,6 +14,7 @@ matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -51,7 +52,9 @@ class LinearLayer:
     ) -> None:
         """가중치 (D_in, D_out)와 편향 (D_out,)을 초기화합니다."""
         if in_features <= 0 or out_features <= 0:
-            raise ValueError(f"Feature dimensions must be positive, got ({in_features}, {out_features})")
+            raise ValueError(
+                f"Feature dimensions must be positive, got ({in_features}, {out_features})"
+            )
         self.in_features = in_features
         self.out_features = out_features
         self.name = name
@@ -108,7 +111,9 @@ class MLPSequential:
             raise ValueError("MLPSequential requires at least one layer.")
         self.layers = layers
 
-    def forward(self, x: np.ndarray, trace: bool = False) -> tuple[np.ndarray, list[dict[str, object]]]:
+    def forward(
+        self, x: np.ndarray, trace: bool = False
+    ) -> tuple[np.ndarray, list[dict[str, object]]]:
         """모든 계층을 순차 통과하며 필요 시 계층별 Shape·통계 로그를 수집합니다."""
         out = x
         records: list[dict[str, object]] = []
@@ -145,12 +150,19 @@ def plot_layer_norms(records: list[dict[str, object]]) -> Path:
     stds = [float(r["std"]) for r in records]
 
     fig, ax = plt.subplots(figsize=(7.2, 4.0))
-    bars = ax.bar(names, stds, color=["#1f77b4", "#2ca02c", "#1f77b4", "#2ca02c", "#ff7f0e"][: len(names)])
+    colors = ["#1f77b4", "#2ca02c", "#1f77b4", "#2ca02c", "#ff7f0e"][: len(names)]
+    bars = ax.bar(names, stds, color=colors)
     ax.set_title("MLPSequential Layer Output Std")
     ax.set_ylabel("Activation Std")
     ax.grid(axis="y", alpha=0.3)
     for bar, val in zip(bars, stds):
-        ax.text(bar.get_x() + bar.get_width() / 2.0, val + 0.01, f"{val:.3f}", ha="center", fontsize=8)
+        ax.text(
+            bar.get_x() + bar.get_width() / 2.0,
+            val + 0.01,
+            f"{val:.3f}",
+            ha="center",
+            fontsize=8,
+        )
     fig.tight_layout()
     return save_and_maybe_show(fig, "ch01_mlp_layer_summary.png")
 

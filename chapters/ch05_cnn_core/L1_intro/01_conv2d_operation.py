@@ -13,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import torch
@@ -27,6 +28,7 @@ def compute_conv2d_output_size(
     dilation: int = 1,
 ) -> int:
     """Conv2d 출력 공간 크기(H_out 또는 W_out)를 수식으로 계산합니다."""
+    # dilation은 커널 원소 사이 간격(팽창률)이며 유효 커널 크기를 dilation*(k-1)+1로 넓힘
     return (in_size + 2 * padding - dilation * (kernel_size - 1) - 1) // stride + 1
 
 

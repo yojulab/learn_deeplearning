@@ -25,6 +25,7 @@ def compute_classification_metrics(
     Returns:
         직렬화 가능한 지표 딕셔너리.
     """
+    # 입력을 1차원 int64 배열 (N,)으로 정규화하여 shape 불일치를 조기 탐지
     yt = np.asarray(y_true, dtype=np.int64).ravel()
     yp = np.asarray(y_pred, dtype=np.int64).ravel()
     if yt.shape != yp.shape:
@@ -37,15 +38,23 @@ def compute_classification_metrics(
             num_classes = int(max(yt.max(), yp.max()) + 1) if yt.size else 1
 
     labels = list(range(num_classes))
-    names = class_names if (class_names and len(class_names) == num_classes) else [str(i) for i in labels]
+    names = (
+        class_names
+        if (class_names and len(class_names) == num_classes)
+        else [str(i) for i in labels]
+    )
 
+    # 전체 정확도(Accuracy) 계산
     acc = float(accuracy_score(yt, yp))
+    # 클래스 불균형 영향을 줄여 비교하기 위해 매크로 평균(Precision/Recall/F1) 산출
     p_macro, r_macro, f1_macro, _ = precision_recall_fscore_support(
         yt, yp, labels=labels, average="macro", zero_division=0
     )
+    # 클래스별 정밀도·재현율·F1·샘플 수(support) 산출
     p_cls, r_cls, f1_cls, sup_cls = precision_recall_fscore_support(
         yt, yp, labels=labels, average=None, zero_division=0
     )
+    # 혼동행렬 shape: (num_classes, num_classes) — 행=정답(Actual), 열=예측(Predicted)
     cm = confusion_matrix(yt, yp, labels=labels)
 
     per_class = {

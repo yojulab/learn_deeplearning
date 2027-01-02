@@ -14,6 +14,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 안전하게 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -21,7 +22,11 @@ import numpy as np
 
 def get_output_dir() -> Path:
     """실행 환경에 맞는 결과 저장 디렉터리를 반환합니다."""
-    base = Path(__file__).resolve().parent / "outputs" if "__file__" in globals() else Path("outputs")
+    base = (
+        Path(__file__).resolve().parent / "outputs"
+        if "__file__" in globals()
+        else Path("outputs")
+    )
     base.mkdir(parents=True, exist_ok=True)
     return base
 
@@ -36,6 +41,7 @@ def get_output_dir() -> Path:
 # %%
 def sigmoid(x: np.ndarray) -> np.ndarray:
     """수치 오버플로우를 방지하여 Sigmoid를 계산합니다."""
+    # exp(-x)가 float64 한계를 넘지 않도록 입력을 [-60, 60]으로 클리핑
     clipped = np.clip(x, -60.0, 60.0)  # x: (N,) -> clipped: (N,)
     return 1.0 / (1.0 + np.exp(-clipped))
 

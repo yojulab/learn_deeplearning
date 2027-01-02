@@ -13,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 안전하게 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -20,7 +21,11 @@ import numpy as np
 
 def get_output_dir() -> Path:
     """결과 그래프를 저장할 outputs 디렉터리를 반환합니다."""
-    base = Path(__file__).resolve().parent / "outputs" if "__file__" in globals() else Path("outputs")
+    base = (
+        Path(__file__).resolve().parent / "outputs"
+        if "__file__" in globals()
+        else Path("outputs")
+    )
     base.mkdir(parents=True, exist_ok=True)
     return base
 
@@ -103,9 +108,16 @@ def plot_xor_comparison(
     gx1, gx2 = np.meshgrid(grid_vals, grid_vals)
     grid_pts = np.c_[gx1.ravel(), gx2.ravel()]  # grid_pts: (19600, 2)
 
-    # Panel 1: 단층 퍼셉트론 한계
+    # Panel 1: 단층 퍼셉트론 한계 (어떤 단일 직선으로도 XOR 대각선 쌍을 분리할 수 없음)
     zz_single = step_activation(grid_pts @ single_w + single_b).reshape(gx1.shape)
-    axes[0].contourf(gx1, gx2, zz_single, levels=[-0.5, 0.5, 1.5], colors=["#e8f1fa", "#fde8e4"], alpha=0.8)
+    axes[0].contourf(
+        gx1,
+        gx2,
+        zz_single,
+        levels=[-0.5, 0.5, 1.5],
+        colors=["#e8f1fa", "#fde8e4"],
+        alpha=0.8,
+    )
     for cls_val, marker, color in [(0, "o", "#1f77b4"), (1, "s", "#d62728")]:
         mask = y_xor == cls_val
         axes[0].scatter(x[mask, 0], x[mask, 1], marker=marker, c=color, s=85, edgecolors="k")
@@ -183,7 +195,10 @@ def main() -> None:
     print(f"[Single Perceptron XOR] best_acc={single_best_acc:.2f} (cannot reach 1.00)")
     print(f"[Two-Layer NAND+OR->AND] acc={two_acc:.2f}, preds={y_two.tolist()}")
     for row_x, row_h, row_y in zip(x, hidden_pts, y_two):
-        print(f"  input={row_x.astype(int).tolist()} -> hidden={row_h.astype(int).tolist()} -> out={row_y}")
+        print(
+            f"  input={row_x.astype(int).tolist()} -> "
+            f"hidden={row_h.astype(int).tolist()} -> out={row_y}"
+        )
 
     out_path = get_output_dir() / "ch01_02_xor_solution.png"
     plot_xor_comparison(x, y_xor, single_w, single_b, hidden_pts, out_path)

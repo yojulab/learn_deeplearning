@@ -13,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import torch
@@ -30,8 +31,10 @@ def make_activation_with_defect(size: int = 16) -> torch.Tensor:
 
 def compare_pooling_operations(fmap: torch.Tensor) -> dict[str, torch.Tensor]:
     """MaxPool2d, AvgPool2d, AdaptiveAvgPool2d 연산 결과를 비교합니다."""
+    # MaxPool은 가장 강한 국소 반응(결함 피크)을 보존하고, AvgPool은 평균값으로 평활화함
     max_pool = nn.MaxPool2d(kernel_size=2, stride=2)
     avg_pool = nn.AvgPool2d(kernel_size=2, stride=2)
+    # AdaptiveAvgPool2d는 입력 H, W와 무관하게 목표 출력 해상도((4,4), (1,1))를 고정
     adap_4x4 = nn.AdaptiveAvgPool2d((4, 4))
     adap_gap = nn.AdaptiveAvgPool2d((1, 1))
 

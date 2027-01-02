@@ -8,12 +8,12 @@ version = "1.0.0"
 description = "딥러닝 기초 & CNN 원리 — AI 엔지니어 실전 실습 및 교안 저장소"
 requires-python = ">=3.11"
 dependencies = [
-    "numpy>=1.26.0",
+    "numpy>=2.2.6",
     "scipy>=1.12.0",
     "pillow>=10.0.0",
-    "opencv-python>=4.10.0,<5.0.0",
+    "opencv-python>=5.1.0.95",
     "matplotlib>=3.8.0",
-    "torch>=2.2.0",
+    "torch>=2.16.0",
     "torchvision>=0.17.0",
     "scikit-learn>=1.4.0",
     "pyyaml>=6.0.1",

@@ -13,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -30,6 +31,7 @@ def _resolve_output_dir() -> Path:
 
 def numerical_gradient_1d(fn: Callable[[float], float], x: float, h: float = 1e-5) -> float:
     """중앙 차분 (f(x+h) - f(x-h)) / (2h) 로 1D 수치 미분을 계산합니다."""
+    # 전방 차분보다 2차 오차항이 상쇄되어 훨씬 정확한 기울기 근사를 제공
     return float((fn(x + h) - fn(x - h)) / (2.0 * h))
 
 
@@ -51,7 +53,7 @@ def numerical_gradient_nd(
         fx_plus = float(fn(params))
         params[i] = orig - h
         fx_minus = float(fn(params))
-        params[i] = orig
+        params[i] = orig  # 다음 좌표 계산을 위해 원래 값으로 반드시 복원
         grad[i] = (fx_plus - fx_minus) / (2.0 * h)
     return grad
 

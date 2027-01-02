@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -54,10 +55,10 @@ def run_optimizer_trace(
     losses: list[float] = [float(anisotropic_loss(w).item())]
 
     for _ in range(steps):
-        optimizer.zero_grad()
+        optimizer.zero_grad()  # 이전 스텝의 기울기가 누적되지 않도록 초기화
         loss = anisotropic_loss(w)
-        loss.backward()
-        optimizer.step()
+        loss.backward()        # Autograd로 현재 위치의 기울기(grad) 계산
+        optimizer.step()       # 옵티마이저 규칙(SGD/Momentum/AdamW)에 따라 w 갱신
         coords.append(w.detach().tolist())
         losses.append(float(anisotropic_loss(w).item()))
 

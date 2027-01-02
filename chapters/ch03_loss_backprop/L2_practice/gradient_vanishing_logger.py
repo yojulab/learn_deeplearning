@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -42,6 +43,7 @@ class DeepProbeMLP(nn.Module):
         curr_dim = in_dim
         for _ in range(num_layers - 1):
             linear = nn.Linear(curr_dim, hidden_dim)
+            # Sigmoid는 Xavier 초기화, ReLU는 Kaiming(He) 초기화를 적용해 공정하게 비교
             if self.activation_name == "sigmoid":
                 nn.init.xavier_uniform_(linear.weight)
                 act: nn.Module = nn.Sigmoid()
@@ -119,7 +121,7 @@ def plot_grad_norms(results: dict[str, list[float]], out_name: str) -> Path:
         layer_indices = list(range(1, len(norms) + 1))
         ax.plot(layer_indices, norms, marker="o", markersize=4, label=label)
 
-    ax.set_yscale("log")
+    ax.set_yscale("log")  # 층별 기울기 크기가 수 자릿수 차이날 수 있어 로그 축 사용
     ax.set_title("Layer-wise Weight Gradient Norm (5-Layer vs 20-Layer)")
     ax.set_xlabel("Layer Index (1 = Input-side, Last = Output Head)")
     ax.set_ylabel("L2 Gradient Norm (log scale)")

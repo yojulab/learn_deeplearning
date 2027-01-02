@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -74,6 +75,7 @@ def autograd_forward_backward(
     b2_np: np.ndarray,
 ) -> tuple[float, dict[str, torch.Tensor]]:
     """동일 가중치를 float64 텐서로 복사해 PyTorch Autograd 기울기를 계산합니다."""
+    # requires_grad=True로 설정해 PyTorch Autograd 계산 그래프가 기울기를 자동 추적하도록 함
     x_t = torch.tensor(x_np, dtype=torch.float64, requires_grad=True)  # (B, D)
     y_t = torch.tensor(y_np, dtype=torch.long)  # (B,)
     w1_t = torch.tensor(w1_np, dtype=torch.float64, requires_grad=True)  # (D, H)
@@ -85,6 +87,7 @@ def autograd_forward_backward(
     a1 = F.relu(z1)  # (B, H)
     logits = a1 @ w2_t + b2_t  # (B, C)
     loss = F.cross_entropy(logits, y_t)
+    # loss.backward() 호출 시 리프 텐서들의 .grad 속성에 역전파 기울기가 누적됨
     loss.backward()
 
     grads = {

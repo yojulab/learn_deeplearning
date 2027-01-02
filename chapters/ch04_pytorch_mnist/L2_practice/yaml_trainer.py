@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -56,7 +57,9 @@ class ConfigurableMLP(nn.Module):
         return self.net(x)
 
 
-def load_config(config_path: Path | None, overrides: dict[str, Any] | None = None) -> dict[str, Any]:
+def load_config(
+    config_path: Path | None, overrides: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """YAML 설정 파일을 로드하고 CLI/코드 오버라이드를 병합합니다."""
     path = config_path or DEFAULT_YAML_PATH
     cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -126,6 +129,7 @@ def run_epoch(
     y_true_all: list[int] = []
     y_pred_all: list[int] = []
 
+    # 학습 시에는 grad 추적 활성화, 검증 시에는 비활성화해 메모리·연산량 절감
     with torch.set_grad_enabled(is_train):
         for x, y in loader:
             x = x.to(device)  # (B, 1, 28, 28)

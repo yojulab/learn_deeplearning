@@ -13,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -43,7 +44,8 @@ def generate_imbalanced_defects(
             if cls == 1:
                 offset = float(rng.uniform(-4.5, 4.5))
                 line = np.abs((yy - 16.0) - 0.9 * (xx - 16.0) - offset) < 1.3
-                img[:, line & (xx >= 5) & (xx <= 26)] = np.array([[0.95], [0.22], [0.20]], dtype=np.float32)
+                scratch_color = np.array([[0.95], [0.22], [0.20]], dtype=np.float32)
+                img[:, line & (xx >= 5) & (xx <= 26)] = scratch_color
             elif cls == 2:
                 cy, cx = float(rng.uniform(9, 23)), float(rng.uniform(9, 23))
                 mask = (yy - cy) ** 2 + (xx - cx) ** 2 <= 18.0

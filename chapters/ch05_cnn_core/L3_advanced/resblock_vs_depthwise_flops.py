@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -19,7 +20,13 @@ import torch
 import torch.nn as nn
 
 from shared.config import DEFAULT_SEED, OUTPUT_DIR, ensure_output_dirs, get_device
-from shared.utils import get_logger, make_surface_defect_dataset, save_and_maybe_show, set_seed, timer
+from shared.utils import (
+    get_logger,
+    make_surface_defect_dataset,
+    save_and_maybe_show,
+    set_seed,
+    timer,
+)
 
 
 class StandardConvBlock(nn.Module):
@@ -49,6 +56,7 @@ class ResidualBlock(nn.Module):
         self.relu = nn.ReLU(inplace=False)
         self.conv2 = nn.Conv2d(out_ch, out_ch, kernel_size=3, padding=1, bias=False)
         self.bn2 = nn.BatchNorm2d(out_ch)
+        # 채널 수가 달라지면 덧셈을 위해 1x1 Conv 투영(projection shortcut)으로 차원 정렬
         self.shortcut = (
             nn.Identity()
             if in_ch == out_ch
@@ -136,7 +144,11 @@ def measure_deep_stack_gradients(
     grad_norms: list[float] = []
     for layer in layers:
         first_conv = next(m for m in layer.modules() if isinstance(m, nn.Conv2d))
-        g_norm = float(first_conv.weight.grad.norm().item()) if first_conv.weight.grad is not None else 0.0
+        g_norm = (
+            float(first_conv.weight.grad.norm().item())
+            if first_conv.weight.grad is not None
+            else 0.0
+        )
         grad_norms.append(round(g_norm, 6))
     return grad_norms
 
@@ -262,7 +274,9 @@ def main() -> None:
         )
 
     ax_macs.bar(names, macs_k, color=["#4C78A8", "#F58518", "#54A24B"])
-    ax_macs.set_title(f"Single Block MACs (K) @ C={channels}, {args.spatial_size}x{args.spatial_size}")
+    ax_macs.set_title(
+        f"Single Block MACs (K) @ C={channels}, {args.spatial_size}x{args.spatial_size}"
+    )
     ax_macs.set_ylabel("MACs (x 1,000)")
     for idx, val in enumerate(macs_k):
         ax_macs.text(

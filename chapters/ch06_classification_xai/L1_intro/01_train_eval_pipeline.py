@@ -13,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -193,7 +194,9 @@ def main() -> None:
     epochs = 1 if args.dry_run else max(1, args.epochs)
     images, labels = generate_defect_dataset(n_samples=n_samples, image_size=32, seed=42)
     split = int(0.8 * len(images))
-    train_loader = DataLoader(TensorDataset(images[:split], labels[:split]), batch_size=24, shuffle=True)
+    train_loader = DataLoader(
+        TensorDataset(images[:split], labels[:split]), batch_size=24, shuffle=True
+    )
     val_ds = TensorDataset(images[split:], labels[split:])
     val_loader = DataLoader(val_ds, batch_size=24, shuffle=False)
 

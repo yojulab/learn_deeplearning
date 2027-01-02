@@ -13,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -91,6 +92,7 @@ def extract_and_plot_feature_maps(
 
         return _hook
 
+    # Forward Hook을 등록해 모델을 수정하지 않고도 순전파 중간 출력을 가로챔
     h1 = model.conv1.register_forward_hook(_make_hook("conv1"))
     h2 = model.conv2.register_forward_hook(_make_hook("conv2"))
 
@@ -98,6 +100,7 @@ def extract_and_plot_feature_maps(
     with torch.no_grad():
         _ = model(sample)  # sample: (1, 3, 32, 32)
 
+    # 메모리 누수 방지를 위해 사용이 끝난 Hook은 반드시 remove()로 해제
     h1.remove()
     h2.remove()
 

@@ -13,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import torch
@@ -101,6 +102,7 @@ def demo_device_transfer_and_benchmark(epochs: int, out_path: Path) -> None:
 
         t1 = time.perf_counter()
         c_dev = a_dev @ b_dev  # (256, 256)
+    # 비동기 가속기(CUDA/MPS)는 커널 완료 전에 파이썬으로 반환되므로 synchronize() 후 시간 측정
         if device.type == "cuda":
             torch.cuda.synchronize()
         elif device.type == "mps":

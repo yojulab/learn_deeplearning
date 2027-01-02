@@ -8,6 +8,7 @@ import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -75,6 +76,7 @@ def calculate_architecture_stats(
             out_c = cur_c
             params = 0
         else:
+            # 수용영역(RF) 점화식: RF_new = RF + (k_eff - 1) * jump, jump_new = jump * stride
             k_eff = spec.dilation * (spec.kernel_size - 1) + 1
             out_hw = (cur_hw + 2 * spec.padding - k_eff) // spec.stride + 1
             if out_hw <= 0:
@@ -84,7 +86,9 @@ def calculate_architecture_stats(
 
             if spec.kind == "conv":
                 out_c = spec.out_channels
-                weight_params = (cur_c // spec.groups) * out_c * spec.kernel_size * spec.kernel_size
+                weight_params = (
+                    (cur_c // spec.groups) * out_c * spec.kernel_size * spec.kernel_size
+                )
                 bias_params = out_c if spec.bias else 0
                 params = weight_params + bias_params
             else:

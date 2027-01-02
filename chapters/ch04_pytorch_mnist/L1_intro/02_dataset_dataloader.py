@@ -14,6 +14,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -154,6 +155,7 @@ def main() -> None:
     train_ds = SyntheticDigitDataset(images[:split], labels[:split], transform=standardize_digit)
     val_ds = SyntheticDigitDataset(images[split:], labels[split:], transform=standardize_digit)
 
+    # 학습용 DataLoader는 매 에폭 순서를 섞고(shuffle=True), 검증용은 재현성을 위해 고정(False)
     train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, drop_last=False)
     val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False)
 

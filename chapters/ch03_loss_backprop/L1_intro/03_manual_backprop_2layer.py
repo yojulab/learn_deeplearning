@@ -13,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -65,7 +66,9 @@ class ManualTwoLayerMLP:
         # He(Kaiming) 초기화: ReLU 활성화 함수에 적합한 분산 스케일링
         self.w1 = rng.normal(0.0, np.sqrt(2.0 / in_dim), size=(in_dim, hidden_dim))  # (D, H)
         self.b1 = np.zeros((1, hidden_dim), dtype=np.float64)  # (1, H)
-        self.w2 = rng.normal(0.0, np.sqrt(2.0 / hidden_dim), size=(hidden_dim, num_classes))  # (H, C)
+        self.w2 = rng.normal(
+            0.0, np.sqrt(2.0 / hidden_dim), size=(hidden_dim, num_classes)
+        )  # (H, C)
         self.b2 = np.zeros((1, num_classes), dtype=np.float64)  # (1, C)
 
     def forward(self, x: np.ndarray) -> tuple[np.ndarray, dict[str, np.ndarray]]:
@@ -94,6 +97,7 @@ class ManualTwoLayerMLP:
         nll = -np.log(np.clip(probs[np.arange(batch_size), targets], 1e-12, 1.0))  # (B,)
         loss = float(np.mean(nll))
 
+        # 정답 클래스 위치의 확률에서만 1을 빼고 배치 크기 B로 나눠 평균 손실의 기울기 산출
         d_logits = probs.copy()  # (B, C)
         d_logits[np.arange(batch_size), targets] -= 1.0
         d_logits /= float(batch_size)

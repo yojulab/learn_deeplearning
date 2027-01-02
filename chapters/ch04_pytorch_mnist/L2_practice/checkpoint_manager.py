@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -109,6 +110,7 @@ class CheckpointManager:
         map_location: str | torch.device = "cpu",
     ) -> int:
         """저장된 체크포인트에서 모델/옵티마이저/EarlyStopping 상태를 복원하고 다음 에폭을 반환합니다."""
+        # 보안상 weights_only=True로 텐서/기본 타입만 안전하게 역직렬화
         ckpt = torch.load(ckpt_path, map_location=map_location, weights_only=True)
         model.load_state_dict(ckpt["model_state_dict"])
         if optimizer is not None and "optimizer_state_dict" in ckpt:
@@ -210,8 +212,12 @@ def main() -> None:
     ckpt_dir = CHECKPOINT_DIR / "ch04_mnist"
 
     images, labels = make_synthetic_mnist(n_samples=400, image_size=28, seed=DEFAULT_SEED)
-    train_loader = DataLoader(TensorDataset(images[:320], labels[:320]), batch_size=32, shuffle=True)
-    val_loader = DataLoader(TensorDataset(images[320:], labels[320:]), batch_size=32, shuffle=False)
+    train_loader = DataLoader(
+        TensorDataset(images[:320], labels[:320]), batch_size=32, shuffle=True
+    )
+    val_loader = DataLoader(
+        TensorDataset(images[320:], labels[320:]), batch_size=32, shuffle=False
+    )
     criterion = nn.CrossEntropyLoss()
 
     history: dict[str, list[float]] = {"train_losses": [], "val_losses": []}

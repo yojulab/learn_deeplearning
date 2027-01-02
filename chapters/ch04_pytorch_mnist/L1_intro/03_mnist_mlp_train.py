@@ -12,6 +12,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -122,7 +123,7 @@ def train_one_epoch(
     device: torch.device,
 ) -> tuple[float, float]:
     """단일 학습 에폭을 수행하고 평균 손실과 정확도를 반환합니다."""
-    model.train()
+    model.train()  # Dropout 등 학습 전용 동작을 활성화
     total_loss = 0.0
     correct = 0
     total = 0
@@ -130,11 +131,11 @@ def train_one_epoch(
     for x, y in loader:
         x = x.to(device)  # (B, 1, 28, 28)
         y = y.to(device)  # (B,)
-        optimizer.zero_grad()
-        logits = model(x)  # (B, 10)
-        loss = criterion(logits, y)
-        loss.backward()
-        optimizer.step()
+        optimizer.zero_grad()          # 1) 이전 배치 기울기 초기화
+        logits = model(x)              # 2) 순전파: (B, 10)
+        loss = criterion(logits, y)    # 3) CrossEntropy 손실 계산
+        loss.backward()                # 4) 역전파로 기울기 계산
+        optimizer.step()               # 5) 가중치 업데이트
 
         batch_n = int(y.size(0))
         total_loss += float(loss.item()) * batch_n
@@ -152,7 +153,7 @@ def evaluate(
     device: torch.device,
 ) -> tuple[float, float]:
     """검증 데이터셋에 대해 손실과 정확도를 평가합니다."""
-    model.eval()
+    model.eval()  # 평가 시 Dropout 비활성화 (torch.no_grad로 기울기 추적도 중단)
     total_loss = 0.0
     correct = 0
     total = 0

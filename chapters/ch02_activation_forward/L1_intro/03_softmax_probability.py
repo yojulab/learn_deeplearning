@@ -14,6 +14,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 안전하게 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -21,7 +22,11 @@ import numpy as np
 
 def get_output_dir() -> Path:
     """실행 환경에 맞는 결과 저장 디렉터리를 반환합니다."""
-    base = Path(__file__).resolve().parent / "outputs" if "__file__" in globals() else Path("outputs")
+    base = (
+        Path(__file__).resolve().parent / "outputs"
+        if "__file__" in globals()
+        else Path("outputs")
+    )
     base.mkdir(parents=True, exist_ok=True)
     return base
 
@@ -45,9 +50,10 @@ def stable_softmax(logits: np.ndarray, temperature: float = 1.0) -> np.ndarray:
     """Max Subtraction과 Temperature 스케일링을 적용한 수치 안정화 Softmax."""
     if temperature <= 0.0:
         raise ValueError(f"temperature must be positive, got {temperature}")
+    # temperature가 낮을수록 확률이 뾰족(확신↑), 높을수록 평탄(불확실성↑)해집니다.
     scaled = logits / temperature  # scaled: (B, C)
     max_per_row = np.max(scaled, axis=-1, keepdims=True)  # max_per_row: (B, 1)
-    shifted = scaled - max_per_row  # shifted <= 0.0
+    shifted = scaled - max_per_row  # 최댓값을 0으로 평행 이동해 exp 오버플로우 차단
     exp_vals = np.exp(shifted)  # exp_vals: (B, C)
     return exp_vals / np.sum(exp_vals, axis=-1, keepdims=True)
 

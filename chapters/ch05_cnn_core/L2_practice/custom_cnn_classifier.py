@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -40,6 +41,7 @@ class ConvBNReLU(nn.Module):
     ) -> None:
         super().__init__()
         self.block = nn.Sequential(
+            # 뒤에 BatchNorm2d(이동/스케일 파라미터 포함)가 이어지므로 Conv2d bias=False로 중복 제거
             nn.Conv2d(
                 in_channels,
                 out_channels,

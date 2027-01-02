@@ -14,6 +14,7 @@ from typing import Any
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 서버/컨테이너 환경에서도 오류 없이 PNG 저장하도록 Agg 백엔드 지정
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -30,7 +31,11 @@ _GUI_PROBE_CACHE: bool | None = None
 
 
 def set_seed(seed: int = DEFAULT_SEED) -> int:
-    """Python, NumPy, PyTorch(CPU/CUDA) 난수 시드를 일괄 고정합니다."""
+    """Python, NumPy, PyTorch(CPU/CUDA) 난수 시드를 일괄 고정합니다.
+
+    가중치 초기화·배치 셔플·데이터 생성 등 확률적 요소를 통제해
+    실습 결과를 동일하게 재현할 수 있도록 합니다.
+    """
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -93,6 +98,7 @@ def can_use_gui_display(refresh: bool = False) -> bool:
 
 def save_and_maybe_show(fig: plt.Figure, out_name: str, wait_ms: int | None = None) -> Path:
     """Matplotlib Figure를 ``data/outputs/``에 저장하고 X11 연결 시 ``cv2.imshow``로 띄웁니다."""
+    # 저장할 출력 디렉터리 생성 후 PNG 파일로 저장하고 메모리 누수 방지를 위해 fig 닫기
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     out_path = OUTPUT_DIR / out_name
     fig.savefig(out_path, dpi=110, bbox_inches="tight")
@@ -205,6 +211,7 @@ def make_synthetic_mnist(
         images: ``(N, 1, H, W)`` float32 텐서 (범위 [0, 1])
         labels: ``(N,)`` int64 텐서 (0~9)
     """
+    # shape: (N, 1, H, W) float32 이미지, (N,) int64 정답 레이블
     rng = np.random.default_rng(seed)
     images = np.zeros((n_samples, 1, image_size, image_size), dtype=np.float32)
     labels = np.zeros((n_samples,), dtype=np.int64)
@@ -213,19 +220,22 @@ def make_synthetic_mnist(
     for i in range(n_samples):
         cls = int(i % 10)
         bm = _digit_bitmap_7x5(cls)
+        # 크로네커 곱으로 7x5 비트맵을 정수 배율 확대하여 숫자 글리프 생성
         glyph = np.kron(bm, np.ones((scale, scale), dtype=np.float32))
         gh, gw = glyph.shape
+        # 숫자 위치에 미세한 무작위 이동을 주어 위치 불변성 학습 유도
         y0 = max(0, (image_size - gh) // 2 + int(rng.integers(-2, 3)))
         x0 = max(0, (image_size - gw) // 2 + int(rng.integers(-2, 3)))
         y0 = min(y0, image_size - gh)
         x0 = min(x0, image_size - gw)
         canvas = np.zeros((image_size, image_size), dtype=np.float32)
         canvas[y0 : y0 + gh, x0 : x0 + gw] = glyph
-        # 가우시안 노이즈를 소량 섞어 일반화 학습 유도
+        # 가우시안 노이즈를 소량 섞어 과적합 방지 및 일반화 학습 유도
         canvas += rng.normal(0.0, 0.08, size=(image_size, image_size)).astype(np.float32)
         images[i, 0] = np.clip(canvas, 0.0, 1.0)
         labels[i] = cls
 
+    # 클래스가 순서대로 정렬되어 있지 않도록 전체 샘플을 무작위 셔플
     perm = rng.permutation(n_samples)
     return torch.from_numpy(images[perm]), torch.from_numpy(labels[perm])
 

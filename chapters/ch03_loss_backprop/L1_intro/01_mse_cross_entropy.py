@@ -12,6 +12,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -48,14 +49,17 @@ def binary_losses_and_grads_np(
     """
     # probs: (N,)
     probs = sigmoid_np(logits)
+    # 로그 확률 계산 시 log(0) -> -inf 발산을 막기 위해 [eps, 1-eps] 범위로 안전하게 클리핑
     eps = 1e-7
     probs_safe = np.clip(probs, eps, 1.0 - eps)
 
     # MSE: L = (p - y)^2 -> dL/dz = 2 * (p - y) * p * (1 - p)
+    # p가 0이나 1에 가까우면 p*(1-p)가 0에 수렴해 크게 틀려도 학습이 느려짐(기울기 소실)
     mse_loss = (probs - targets) ** 2
     mse_grad = 2.0 * (probs - targets) * probs * (1.0 - probs)
 
     # BCE: L = -(y * log(p) + (1 - y) * log(1 - p)) -> dL/dz = p - y
+    # 기울기가 오차(p - y)에 정비례하므로 크게 틀릴수록 강하게 가중치를 수정함
     bce_loss = -(
         targets * np.log(probs_safe) + (1.0 - targets) * np.log(1.0 - probs_safe)
     )
@@ -105,6 +109,7 @@ def verify_with_pytorch() -> None:
     assert np.allclose(np_res["bce_grad"], bce_grad_t.detach().numpy(), atol=1e-6)
 
     # 다중 클래스 Softmax CE 비교: multi_logits: (3, 4), multi_targets: (3,)
+    # float64(배정밀도)로 계산해 NumPy와 PyTorch Autograd 간 반올림 오차를 최소화
     rng = np.random.default_rng(42)
     multi_logits = rng.normal(0.0, 2.0, size=(3, 4))
     multi_targets = np.array([0, 2, 3], dtype=np.int64)

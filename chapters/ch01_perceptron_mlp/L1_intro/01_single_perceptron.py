@@ -13,6 +13,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 안전하게 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -20,7 +21,11 @@ import numpy as np
 
 def get_output_dir() -> Path:
     """실행 환경(__file__ 유무)에 맞춰 결과 이미지 저장 경로를 반환합니다."""
-    base = Path(__file__).resolve().parent / "outputs" if "__file__" in globals() else Path("outputs")
+    base = (
+        Path(__file__).resolve().parent / "outputs"
+        if "__file__" in globals()
+        else Path("outputs")
+    )
     base.mkdir(parents=True, exist_ok=True)
     return base
 
@@ -60,14 +65,16 @@ class SinglePerceptron:
         for _ in range(epochs):
             errors = 0
             for xi, target in zip(x, y):  # xi: (D,), target: ()
-                xi_batch = xi[np.newaxis, :]  # xi_batch: (1, D)
+                xi_batch = xi[np.newaxis, :]  # predict가 2D 배치를 기대하므로 (1, D)로 차원 확장
                 pred = int(self.predict(xi_batch)[0])
+                # 오차(diff): +1이면 가중치를 입력 방향으로, -1이면 반대 방향으로 이동
                 diff = int(target) - pred
                 if diff != 0:
                     self.weights += self.lr * diff * xi  # self.weights: (D,)
                     self.bias += self.lr * diff
                     errors += 1
             self.error_history.append(errors)
+            # 한 에폭 동안 오분류가 0건이면 선형 분리에 성공했으므로 조기 종료
             if errors == 0:
                 break
         return self.error_history
@@ -103,8 +110,16 @@ def plot_gate_boundaries(
     grid_points = np.c_[gx1.ravel(), gx2.ravel()]  # grid_points: (14400, 2)
 
     for ax, (gate_name, (model, y)) in zip(axes, results.items()):
+        # 격자 전체를 예측해 클래스별 결정 영역(색상 배경)을 그립니다.
         zz = model.predict(grid_points).reshape(gx1.shape)  # zz: (120, 120)
-        ax.contourf(gx1, gx2, zz, levels=[-0.5, 0.5, 1.5], colors=["#e8f1fa", "#fde8e4"], alpha=0.85)
+        ax.contourf(
+            gx1,
+            gx2,
+            zz,
+            levels=[-0.5, 0.5, 1.5],
+            colors=["#e8f1fa", "#fde8e4"],
+            alpha=0.85,
+        )
         for cls_val, marker, color in [(0, "o", "#1f77b4"), (1, "s", "#d62728")]:
             mask = y == cls_val
             ax.scatter(

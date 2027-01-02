@@ -15,6 +15,7 @@ from pathlib import Path
 
 import matplotlib
 
+# 헤드리스(GUI 없는) 환경에서도 그래프를 PNG로 안전하게 저장하기 위해 Agg 백엔드 사용
 matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
@@ -22,7 +23,11 @@ import numpy as np
 
 def get_output_dir() -> Path:
     """실행 환경에 맞는 결과 저장 디렉터리를 반환합니다."""
-    base = Path(__file__).resolve().parent / "outputs" if "__file__" in globals() else Path("outputs")
+    base = (
+        Path(__file__).resolve().parent / "outputs"
+        if "__file__" in globals()
+        else Path("outputs")
+    )
     base.mkdir(parents=True, exist_ok=True)
     return base
 
@@ -49,6 +54,7 @@ def leaky_relu(x: np.ndarray, alpha: float = 0.1) -> np.ndarray:
 
 def gelu(x: np.ndarray) -> np.ndarray:
     """표준정규분포 누적분포함수(erf) 기반 정확한 GELU 활성화 함수."""
+    # SciPy 없이도 동작하도록 표준 라이브러리 math.erf를 벡터화
     erf_vec = np.frompyfunc(math.erf, 1, 1)
     cdf = 0.5 * (1.0 + erf_vec(x / math.sqrt(2.0)).astype(np.float64))  # cdf: (B, ...)
     return x * cdf

@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -91,7 +92,9 @@ class GradCAM:
         if grad_output[0] is not None:
             self.gradients = grad_output[0].detach()  # gradients: (B, C, H, W)
 
-    def generate(self, image: torch.Tensor, class_idx: int | None = None) -> tuple[np.ndarray, int, float]:
+    def generate(
+        self, image: torch.Tensor, class_idx: int | None = None
+    ) -> tuple[np.ndarray, int, float]:
         """단일 이미지 (1, 3, H, W)에 대한 Grad-CAM 히트맵과 예측 정보를 반환합니다."""
         self.model.eval()
         self.model.zero_grad(set_to_none=True)
@@ -108,10 +111,11 @@ class GradCAM:
         if self.activations is None or self.gradients is None:
             raise RuntimeError("Grad-CAM Hook이 활성화 맵 또는 기울기를 포착하지 못했습니다.")
 
-        # weights: (1, C, 1, 1) — 채널별 공간 평균 기울기
+    # weights: (1, C, 1, 1) — 채널별 공간 평균 기울기를 중요도 가중치로 사용
         weights = self.gradients.mean(dim=(2, 3), keepdim=True)
         cam = (weights * self.activations).sum(dim=1, keepdim=True)  # cam: (1, 1, h, w)
-        cam = F.relu(cam)
+        cam = F.relu(cam)  # 예측을 지지하는 양(+)의 기여 영역만 유지
+        # 저해상도 CAM(8x8)을 입력 이미지 해상도(32x32)로 이중선형 보간
         cam = F.interpolate(
             cam,
             size=image.shape[2:],
@@ -241,7 +245,9 @@ def main() -> None:
         seed=DEFAULT_SEED,
     )
     split = int(0.75 * len(images))
-    train_loader = DataLoader(TensorDataset(images[:split], labels[:split]), batch_size=24, shuffle=True)
+    train_loader = DataLoader(
+        TensorDataset(images[:split], labels[:split]), batch_size=24, shuffle=True
+    )
     val_images, val_labels = images[split:], labels[split:]
 
     model = DefectXAINet(num_classes=len(class_names)).to(device)

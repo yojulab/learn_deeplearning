@@ -16,6 +16,7 @@ matplotlib.use("Agg", force=False)
 import matplotlib.pyplot as plt
 import numpy as np
 
+# 스크립트 직접 실행 시에도 저장소 루트의 shared 패키지를 임포트하도록 sys.path 등록
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
@@ -95,6 +96,7 @@ def run_deep_forward_benchmark(
 
         cur_dim = in_dim
         for layer_idx in range(1, depth + 1):
+            # ReLU 계열은 He(sqrt(2/fan_in)), Sigmoid/Tanh는 Xavier(sqrt(1/fan_in)) 초기화 사용
             gain = 2.0 if init_mode == "he" else 1.0
             scale = math.sqrt(gain / cur_dim)
             w = rng.normal(0.0, scale, size=(cur_dim, width))  # w: (cur_dim, width)
@@ -169,7 +171,9 @@ def main() -> None:
     results: dict[str, list[dict[str, float]]] = {}
     with timer("activation_benchmark") as timing:
         for _ in range(max(1, args.epochs)):
-            results = run_deep_forward_benchmark(x_flat, depth=depth, width=args.width, seed=DEFAULT_SEED)
+            results = run_deep_forward_benchmark(
+                x_flat, depth=depth, width=args.width, seed=DEFAULT_SEED
+            )
 
     plot_path = plot_benchmark_results(results)
     report: dict[str, Any] = {
