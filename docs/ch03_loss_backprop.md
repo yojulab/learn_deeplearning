@@ -8,7 +8,7 @@ flowchart LR
 
 ---
 
-## 1. 학습 목표 & 현장 문제 (0.5h)
+## 1. 학습 목표 & 현장 문제
 
 ### 학습 목표
 - 분류 문제에서 MSE 대비 Cross-Entropy 손실 함수가 기울기 포화(Gradient Saturation) 없이 빠르게 수렴하는 수학적 이유를 설명할 수 있다.
@@ -87,9 +87,9 @@ python chapters/ch03_loss_backprop/L3_advanced/optimizer_trajectory_compare.py -
 
 ---
 
-## 5. 일일 과제 & 기술 면접 질문 2개
+## 5. 심화 과제 & 기술 면접 질문 2개
 
-### 일일 과제
+### 심화 과제
 1. `03_manual_backprop_2layer.py`의 ReLU 활성화를 LeakyReLU(`alpha=0.01`)로 교체하고, `autograd_verifier.py`에 동일 수식을 반영해 `atol=1e-7` 검증을 통과시키세요.
 2. `gradient_vanishing_logger.py`에 Residual Connection이 포함된 `20L_ResReLU` 구성을 추가해 첫 번째 레이어와 마지막 레이어의 Gradient Norm 비율(`L1/Last`) 변화를 비교 리포트로 작성하세요.
 

@@ -1,4 +1,4 @@
-"""Book 1 (learn_dl_cnn_core) 분류 성능 지표 및 혼동행렬 계산 헬퍼."""
+"""딥러닝 기초 & CNN 원리 (learn_dl_cnn_core) 분류 성능 지표 및 혼동행렬 계산 헬퍼."""
 
 from __future__ import annotations
 

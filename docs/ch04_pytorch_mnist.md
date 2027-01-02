@@ -8,7 +8,7 @@ flowchart LR
 
 ---
 
-## 1. 학습 목표 & 현장 문제 (0.5h)
+## 1. 학습 목표 & 현장 문제
 
 ### 학습 목표
 - PyTorch `Tensor`의 메모리 레이아웃(`contiguous`), `view` vs `reshape`, 브로드캐스팅, 디바이스 이동(`cuda`/`mps`/`cpu`) 규칙을 정확히 이해한다.
@@ -87,9 +87,9 @@ python chapters/ch04_pytorch_mnist/L3_advanced/amp_lr_scheduler_trainer.py --epo
 
 ---
 
-## 5. 일일 과제 & 기술 면접 질문 2개
+## 5. 심화 과제 & 기술 면접 질문 2개
 
-### 일일 과제
+### 심화 과제
 1. `default_mnist_mlp.yaml`을 복사해 `hidden_dims: [512, 256, 128]`, `optimizer: sgd`, `lr: 0.01` 실험 설정 파일을 만들고 `yaml_trainer.py --config ...`로 기존 AdamW 베이스라인과 `macro_f1`을 비교하세요.
 2. `amp_lr_scheduler_trainer.py`에 `CheckpointManager`를 통합해 AMP 환경에서 `scaler.state_dict()`와 `scheduler.state_dict()`까지 저장·복원하도록 확장하세요.
 

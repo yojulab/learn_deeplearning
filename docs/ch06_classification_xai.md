@@ -6,7 +6,7 @@ flowchart LR
     L2 --> L3["L3 심화: MLflow SQLite(mlflow.db) 추적 & XAI 로깅"]
 ```
 
-## 1. 학습 목표 & 현장 문제 (0.5h)
+## 1. 학습 목표 & 현장 문제
 
 ### 학습 목표
 - 제조 외관 결함(`normal`, `scratch`, `dent`, `stain`) 분류 모델의 `train()` / `eval()` 파이프라인을 구축하고 불균형 데이터에서 혼동행렬과 클래스별 Precision·Recall·F1-score를 해석한다.
@@ -78,9 +78,9 @@ python chapters/ch06_classification_xai/L3_advanced/mlflow_cnn_experiment.py --e
 
 ---
 
-## 5. 일일 과제 & 기술 면접 질문 2개
+## 5. 심화 과제 & 기술 면접 질문 2개
 
-### 일일 과제
+### 심화 과제
 1. [`gradcam_error_analyzer.py`](../chapters/ch06_classification_xai/L2_practice/gradcam_error_analyzer.py)에서 예측 클래스(`pred_cls`) 대신 정답 클래스(`true_cls`)에 대한 Grad-CAM을 함께 생성해 "모델이 정답 근거를 얼마나 놓쳤는지" 비교해 보세요.
 2. [`mlflow_cnn_experiment.py`](../chapters/ch06_classification_xai/L3_advanced/mlflow_cnn_experiment.py)를 서로 다른 `--lr` (`0.001` vs `0.005`)과 `--base-channels` (`16` vs `32`)로 2회 이상 실행하고, `data/outputs/mlruns`에 기록된 Run들의 `final_macro_f1`과 Grad-CAM 아티팩트를 비교하세요.
 

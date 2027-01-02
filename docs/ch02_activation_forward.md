@@ -1,6 +1,6 @@
 # Chapter 02. 활성화 함수(Activation Functions) & 다중분류 순전파
 
-> **과정**: Book 1. 딥러닝 기초 & CNN 원리 | **실습 환경**: NumPy 기반 순수 구현 & `shared` 공통 모듈 연동
+> **과정**: 딥러닝 기초 & CNN 원리 | **실습 환경**: NumPy 기반 순수 구현 & `shared` 공통 모듈 연동
 
 ```mermaid
 flowchart LR
@@ -12,7 +12,7 @@ flowchart LR
 
 ---
 
-## ① 학습 목표 & 현장 문제 (0.5h)
+## ① 학습 목표 & 현장 문제
 
 ### 학습 목표
 - `Sigmoid`와 `Tanh`의 출력 범위, Zero-Centered 특성, 포화 구간($|z| > 4$)에서의 **기울기 소실(Vanishing Gradient)** 원인을 도함수와 함께 분석합니다.
@@ -84,9 +84,9 @@ python chapters/ch02_activation_forward/L2_practice/multiclass_predictor.py --te
 
 ---
 
-## ⑤ 일일 과제 & 기술 면접 질문 2개
+## ⑤ 심화 과제 & 기술 면접 질문 2개
 
-### 일일 과제
+### 심화 과제
 1. `activation_benchmark.py`에서 `relu`의 초기화 방식을 `he` 대신 `xavier`(`gain=1.0`)로 변경해 `depth=8`로 실행한 뒤, 마지막 층의 출력 `std`가 어떻게 감소하는지 JSON 리포트로 비교하세요.
 2. `multiclass_predictor.py`를 `--temperature 0.3`과 `--temperature 2.5`로 각각 실행해 Top-1 신뢰도(`confidence`)와 엔트로피(`entropy`) 변화를 기록하고, 저신뢰 샘플 필터링 임계값을 제안해 보세요.
 

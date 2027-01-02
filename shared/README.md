@@ -1,4 +1,4 @@
-# `shared/` — Book 1 공통 설정 · 유틸리티 · 지표 모듈
+# `shared/` — 공통 설정 · 유틸리티 · 지표 모듈
 
 `L2_practice/` 및 `L3_advanced/` 스크립트가 공통으로 `import`해 사용하는 재사용 모듈 패키지입니다(`L1_intro/`는 Colab 단독 실행을 위해 의존하지 않습니다).
 

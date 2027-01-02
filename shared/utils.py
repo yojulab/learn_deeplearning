@@ -1,4 +1,4 @@
-"""Book 1 (learn_dl_cnn_core) 공통 유틸리티: 시드 고정, 타이머, 로거, 시각화 및 합성 데이터."""
+"""learn_dl_cnn_core 공통 유틸리티: 시드 고정, 타이머, 로거, 시각화 및 합성 데이터."""
 
 from __future__ import annotations
 

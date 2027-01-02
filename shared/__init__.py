@@ -1,4 +1,4 @@
-"""Book 1 (learn_dl_cnn_core) 공통 모듈 패키지."""
+"""딥러닝 기초 & CNN 원리 (learn_dl_cnn_core) 공통 모듈 패키지."""
 
 from shared.config import (
     CHECKPOINT_DIR,

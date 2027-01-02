@@ -6,7 +6,7 @@ flowchart LR
     L2 --> L3["L3 심화: Standard vs Residual vs DepthwiseSep 비교"]
 ```
 
-## 1. 학습 목표 & 현장 문제 (0.5h)
+## 1. 학습 목표 & 현장 문제
 
 ### 학습 목표
 - `nn.Conv2d`의 커널 크기($K$), 스트라이드($S$), 패딩($P$), 팽창($D$)이 출력 공간 해상도와 수용영역(Receptive Field)에 미치는 영향을 수식과 코드로 검증한다.
@@ -93,9 +93,9 @@ python chapters/ch05_cnn_core/L3_advanced/resblock_vs_depthwise_flops.py --epoch
 
 ---
 
-## 5. 일일 과제 & 기술 면접 질문 2개
+## 5. 심화 과제 & 기술 면접 질문 2개
 
-### 일일 과제
+### 심화 과제
 1. [`receptive_field_calc.py`](../chapters/ch05_cnn_core/L2_practice/receptive_field_calc.py)의 `default_architectures()`에 `stacked_3x3`과 동등한 수용영역을 가지면서 파라미터 수가 더 적은 **Dilated Conv 조합**을 추가하고, 실제 `nn.Sequential` 출력 Shape와 100% 일치함을 확인하세요.
 2. [`resblock_vs_depthwise_flops.py`](../chapters/ch05_cnn_core/L3_advanced/resblock_vs_depthwise_flops.py)를 `--depth 12`로 실행해 `StandardConv`와 `ResidualBlock`의 1번 층(입력 인접 층) 기울기 노름 차이를 분석하세요.
 

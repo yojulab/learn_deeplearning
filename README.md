@@ -4,7 +4,7 @@
 > 퍼셉트론·역전파·PyTorch 기초 → MNIST MLP → CNN 핵심 연산·수용영역 → 제조 외관 결함 이미지 분류·Grad-CAM XAI·MLflow 실험 추적까지 **단일 저장소 완주 구조**로 구성했습니다.
 
 - **웹 PPT (GitHub Pages)**: [홈 포털](https://yojulab.github.io/learn_dl_cnn_core/) · [프롤로그 (4장)](https://yojulab.github.io/learn_dl_cnn_core/prologue.html) · [메인 강의 (32장)](https://yojulab.github.io/learn_dl_cnn_core/lecture.html) · [발표자 창](https://yojulab.github.io/learn_dl_cnn_core/presenter.html)
-- **연계 강의**: Part 2-2. 딥러닝 원리이해 (6일 / 48시간) 및 전 파트 딥러닝 기초 참조
+- **주요 기술 스택**: NumPy · PyTorch · Torchvision · Grad-CAM · MLflow
 - **도메인 컨텍스트**: 제조·설비 외관 검사(`normal`, `scratch`, `dent`, `stain`) 및 일반 이미지 분류(MNIST/합성 숫자 10클래스)
 - **이전 저장소 자산**: 기존 NumPy 4챕터와 구 강의 코드는 [`etc/README.md`](./etc/README.md)에 안전하게 아카이브했습니다.
 
@@ -39,7 +39,7 @@ flowchart TD
 | `data/` | [data/README.md](./data/README.md) | 이미지·정형 CSV·시퀀스 데이터 및 실행 산출물(`outputs/`) |
 | `dockers/` | [dockers/README.md](./dockers/README.md) | standalone `Dockerfile` + Part 2 공통 `docker-compose.yml` |
 | `etc/` | [etc/README.md](./etc/README.md) | 이전 4챕터·레거시 코드·보조 데이터 아카이브 |
-| `tests/` | `tests/test_book1_dod.py` | Ruff/노트북 1:1/README 다이어그램/내부 링크/스모크 DoD 검증 |
+| `tests/` | `tests/test_dod.py` | Ruff/노트북 1:1/README 다이어그램/내부 링크/스모크 DoD 검증 |
 
 ---
 

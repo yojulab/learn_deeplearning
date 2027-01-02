@@ -1,6 +1,13 @@
 # 실습 데이터셋 안내 (`data/`)
 
-Book 1(`learn_dl_cnn_core`)의 모든 실습은 **외부 대용량 다운로드 없이 30초 이내 CPU 스모크 실행**이 가능하도록 합성 데이터 생성기(`shared/utils.py`)와 기존 강의 정형·이미지 자산을 함께 제공합니다.
+`learn_dl_cnn_core`의 모든 실습은 **외부 대용량 다운로드 없이 30초 이내 CPU 스모크 실행**이 가능하도록 합성 데이터 생성기(`shared/utils.py`)와 기존 강의 정형·이미지 자산을 함께 제공합니다.
+
+```mermaid
+flowchart LR
+    SYN["합성 데이터 생성기 (shared/utils.py)"] --> LOAD["챕터 실습 스크립트 (L1/L2/L3)"]
+    RAW["정형/이미지 자산 (data/images · tabular · sequences)"] --> LOAD
+    LOAD --> OUT["실행 산출물 (data/outputs · .gitignore 제외)"]
+```
 
 | 경로 | 설명 |
 | :--- | :--- |

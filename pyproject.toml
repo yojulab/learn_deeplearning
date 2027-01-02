@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "learn-dl-cnn-core"
 version = "1.0.0"
-description = "Book 1. 딥러닝 기초 & CNN 원리 — AI 엔지니어 실전 실습 및 교안 저장소"
+description = "딥러닝 기초 & CNN 원리 — AI 엔지니어 실전 실습 및 교안 저장소"
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=1.26.0",

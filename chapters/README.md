@@ -1,4 +1,4 @@
-# `chapters/` — Book 1 챕터 및 단계별 실습 허브
+# `chapters/` — 딥러닝 기초 & CNN 원리 챕터 및 단계별 실습 허브
 
 6개 챕터(`ch01`~`ch06`)가 모두 동일한 **3단계 난이도 계층(`L1_intro` → `L2_practice` → `L3_advanced`)**으로 구성되어 있습니다.
 

@@ -1,7 +1,8 @@
-"""Book 1 (learn_dl_cnn_core) Definition of Done (DoD) 자동 검증 테스트."""
+"""딥러닝 기초 & CNN 원리 (learn_dl_cnn_core) Definition of Done (DoD) 자동 검증 테스트."""
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -20,6 +21,24 @@ CHAPTERS_DIR = REPO_ROOT / "chapters"
 DOCS_DIR = REPO_ROOT / "docs"
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 MERMAID_BLOCK_RE = re.compile(r"```mermaid\s*(.*?)```", re.DOTALL)
+
+
+def _iter_repo_files() -> list[Path]:
+    """검사 대상 저장소 파일 목록(.git, etc/legacy*, 캐시, test_dod.py 제외)을 반환합니다."""
+    skip_dirs = {".git", ".pytest_cache", "__pycache__"}
+    files: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(REPO_ROOT):
+        dirnames[:] = [
+            d
+            for d in sorted(dirnames)
+            if d not in skip_dirs and not (Path(dirpath) == REPO_ROOT / "etc" and d.startswith("legacy"))
+        ]
+        for fname in sorted(filenames):
+            fpath = Path(dirpath) / fname
+            if fpath == REPO_ROOT / "tests" / "test_dod.py":
+                continue
+            files.append(fpath)
+    return files
 
 
 def test_shared_utilities_and_synthetic_data() -> None:
@@ -62,6 +81,8 @@ def test_all_chapter_and_subchapter_readmes_have_diagrams_and_tables() -> None:
         CHAPTERS_DIR / "README.md",
         DOCS_DIR / "README.md",
         REPO_ROOT / "shared" / "README.md",
+        REPO_ROOT / "data" / "README.md",
+        REPO_ROOT / "etc" / "README.md",
     ]
     for ch_dir in sorted(CHAPTERS_DIR.glob("ch*")):
         if not ch_dir.is_dir():
@@ -71,7 +92,7 @@ def test_all_chapter_and_subchapter_readmes_have_diagrams_and_tables() -> None:
             if sub_dir.is_dir() and sub_dir.name.startswith("L"):
                 required_readmes.append(sub_dir / "README.md")
 
-    assert len(required_readmes) == 26, f"Expected 26 READMEs, found {len(required_readmes)}"
+    assert len(required_readmes) == 28, f"Expected 28 READMEs, found {len(required_readmes)}"
     errors: list[str] = []
     for path in required_readmes:
         if not path.exists():
@@ -178,25 +199,55 @@ def test_web_ppt_and_workflows_dod() -> None:
             f"Forbidden 'develop' branch reference in {wf.relative_to(REPO_ROOT)}"
         )
 
-    # 2. Zero Book N labels across Web PPT, workflows, and hub READMEs
-    book_label_re = re.compile(r"\bbook\s*[0-9]+\b", re.IGNORECASE)
-    scan_targets = [
-        REPO_ROOT / "README.md",
-        DOCS_DIR / "README.md",
-        *sorted((REPO_ROOT / ".github" / "workflows").glob("*.yml")),
-        *sorted(DOCS_DIR.glob("*.html")),
-        *sorted(DOCS_DIR.glob("*.css")),
-        *sorted(DOCS_DIR.glob("*.js")),
-        *sorted((DOCS_DIR / "slides").glob("*.js")),
-        *sorted((DOCS_DIR / "viz").glob("*.html")),
-    ]
+    # 2. Zero Book N labels, book[0-9] filenames, and duration/day tokens across repo
+    book_label_re = re.compile(r"\bbook\s*[_-]?\s*[0-9]+\b", re.IGNORECASE)
+    book_file_re = re.compile(r"book[0-9]", re.IGNORECASE)
+    duration_tokens = ("48시간", "6일", "08:00:00", "(0.5h)", "일일 과제")
     forbidden_hits: list[str] = []
-    for path in scan_targets:
-        text = path.read_text(encoding="utf-8")
-        if book_label_re.search(text):
-            forbidden_hits.append(f"BOOK_LABEL: {path.relative_to(REPO_ROOT)}")
 
-    # 3. Zero cartoons, exercises, mermaid HTML/CDN, foreignObject in Web PPT assets
+    for path in _iter_repo_files():
+        rel = path.relative_to(REPO_ROOT)
+        if book_file_re.search(path.name):
+            forbidden_hits.append(f"BOOK_FILENAME: {rel}")
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        if book_label_re.search(text):
+            forbidden_hits.append(f"BOOK_LABEL: {rel}")
+        for tok in duration_tokens:
+            if tok in text:
+                forbidden_hits.append(f"DURATION({tok}): {rel}")
+
+    # 3. Root README standard 4-section headings and >= 2 Mermaid blocks
+    root_readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    expected_headings = (
+        "## 1. 전체 학습 아키텍처",
+        "## 2. 표준 디렉터리 구조 및 허브 문서",
+        "## 3. 챕터별 교안 및 실습 코드 맵",
+        "## 4. 설치 및 실행 가이드",
+    )
+    for heading in expected_headings:
+        assert heading in root_readme, f"Missing standard heading in README.md: {heading}"
+    assert len(MERMAID_BLOCK_RE.findall(root_readme)) >= 2, (
+        "Expected >= 2 Mermaid blocks in root README.md"
+    )
+
+    # 4. docs/index.html Home intro card standards
+    index_html = (DOCS_DIR / "index.html").read_text(encoding="utf-8")
+    home_sub_m = re.search(r'<p class="home-sub">(.*?)</p>', index_html, re.DOTALL)
+    assert home_sub_m is not None, "Missing .home-sub in docs/index.html"
+    assert "Part 1" not in home_sub_m.group(1), "Unexpected 'Part 1' in .home-sub"
+    hero_m = re.search(
+        r'<div class="home-hero-copy">(.*?)</div>\s*</div>\s*</section>', index_html, re.DOTALL
+    )
+    assert hero_m is not None, "Missing .home-hero-copy in docs/index.html"
+    hero_text = hero_m.group(1)
+    assert ">선수 지식<" in hero_text, "Missing '>선수 지식<' in hero card"
+    for banned_hero in ("초급자 선수 지식", "실행 환경", "실행 ("):
+        assert banned_hero not in hero_text, f"Unexpected '{banned_hero}' in hero card"
+
+    # 5. Zero cartoons, exercises, mermaid HTML/CDN, foreignObject in Web PPT assets
     web_targets = [
         *sorted(DOCS_DIR.glob("*.html")),
         *sorted(DOCS_DIR.glob("*.js")),
@@ -222,14 +273,16 @@ def test_web_ppt_and_workflows_dod() -> None:
 
     assert not forbidden_hits, "Forbidden content found:\n" + "\n".join(forbidden_hits)
 
-    # 4. Inline SVG in every viz/*.html
+    # 6. Inline SVG in every viz/*.html
     for viz_path in sorted((DOCS_DIR / "viz").glob("*.html")):
         viz_text = viz_path.read_text(encoding="utf-8")
         assert "<svg" in viz_text, f"Missing inline <svg> in {viz_path.relative_to(REPO_ROOT)}"
 
-    # 5. Verify GitHub repo paths and local asset/viz/doc links in slides & viz HTML
+    # 7. Verify GitHub repo paths and local asset/viz/doc links in slides & viz HTML
     gh_prefix = "https://github.com/yojulab/learn_dl_cnn_core/"
-    gh_url_re = re.compile(r"https://github\.com/yojulab/learn_dl_cnn_core/(?:blob|tree)/main/([A-Za-z0-9_./-]+)")
+    gh_url_re = re.compile(
+        r"https://github\.com/yojulab/learn_dl_cnn_core/(?:blob|tree)/main/([A-Za-z0-9_./-]+)"
+    )
     pill_re = re.compile(r"codeLinkPill\([^,]+,\s*[^,]+,\s*'([^']+)'")
     href_re = re.compile(r'(?:href|src)="(?!https?://|mailto:|data:|#)([^"#]+)')
 

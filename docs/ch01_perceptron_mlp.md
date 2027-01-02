@@ -1,6 +1,6 @@
 # Chapter 01. 퍼셉트론 한계와 MLP 순전파(Forward Propagation)
 
-> **과정**: Book 1. 딥러닝 기초 & CNN 원리 | **실습 환경**: NumPy 기반 순수 구현 & `shared` 공통 모듈 연동
+> **과정**: 딥러닝 기초 & CNN 원리 | **실습 환경**: NumPy 기반 순수 구현 & `shared` 공통 모듈 연동
 
 ```mermaid
 flowchart LR
@@ -12,7 +12,7 @@ flowchart LR
 
 ---
 
-## ① 학습 목표 & 현장 문제 (0.5h)
+## ① 학습 목표 & 현장 문제
 
 ### 학습 목표
 - 단층 퍼셉트론(Single Perceptron)의 선형 결합 $z = Xw + b$와 퍼셉트론 학습 규칙을 NumPy로 구현합니다.
@@ -85,9 +85,9 @@ python chapters/ch01_perceptron_mlp/L2_practice/shape_validator.py --epochs 1 --
 
 ---
 
-## ⑤ 일일 과제 & 기술 면접 질문 2개
+## ⑤ 심화 과제 & 기술 면접 질문 2개
 
-### 일일 과제
+### 심화 과제
 1. `02_xor_limitation.py`의 은닉층 게이트 조합을 `(OR + NAND -> AND)` 대신 `(AND + NOR -> NOR)` 또는 **XNOR** 진리표가 되도록 가중치와 편향을 수정하고 결정 경계 PNG를 비교해 보세요.
 2. `mlp_layer_module.py`에 `TanhLayer`를 추가하고, `make_surface_defect_dataset(n_samples=64)`의 RGB 이미지 `(B, 3, 32, 32)`를 평탄화(`3072`차원)해 통과시키는 3층 MLP 순전파를 실행해 보세요.
 
