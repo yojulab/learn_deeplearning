@@ -5,6 +5,11 @@
 - **웹 PPT 바로가기**: [홈 포털 (index.html)](./index.html) · [프롤로그 (prologue.html)](./prologue.html) · [메인 강의 (lecture.html)](./lecture.html) · [발표자 창 (presenter.html)](./presenter.html)
 - **GitHub Pages 배포**: `https://yojulab.github.io/learn_dl_cnn_core/`
 
+> **왜 `docs/` 5단 교안 + 순수 SVG 웹 PPT 허브를 두는가?**
+> - **도입 이유**: 코드만으로는 현업에서 이 기술을 쓰는 이유, 이전 방식의 한계, 오분류·기울기 소실 트러블슈팅 의사결정 과정을 전달하기 어렵습니다.
+> - **해결점**: Markdown 5단 교안으로 면접·실무 맥락을 체계화하고, 외부 CDN 의존 없는 순수 SVG 웹 PPT와 `viz/` 대시보드로 오프라인·GitHub Pages 어디서나 시각적 직관을 제공합니다.
+> - **부족한 점(주의점)**: 정적 교안·시각화 요약은 최신 프레임워크 버전별 미세 동작 차이를 모두 반영하지 못하므로 실제 실습 코드와 `tests/test_dod.py` 실행 결과로 교차 검증해야 합니다.
+
 ## 1. 교안 5단 학습 구조
 
 ```mermaid

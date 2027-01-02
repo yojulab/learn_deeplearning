@@ -4,6 +4,8 @@
 
 `L3_advanced/`의 [mlflow_cnn_experiment.py](./mlflow_cnn_experiment.py)는 별도의 MLflow 원격 서버 없이 로컬 **SQLite 메타스토어(`mlflow.db`)** 와 파일시스템 아티팩트 저장소를 연동해, CNN 하이퍼파라미터·에폭별 손실/정확도·최종 Macro-F1·학습 곡선·혼동행렬·Grad-CAM 패널·모델 체크포인트를 단일 Run에 통합 기록합니다.
 
+> **왜 `L2_practice` 이후 `L3_advanced`가 필요한가?**: 실무에서는 "어느 하이퍼파라미터·데이터 버전의 모델이 왜 배포되었는가"를 감사하고 문제 시 즉시 롤백해야 합니다. MLflow로 파라미터·지표·XAI 패널·가중치를 한 번에 추적합니다. (한계: 단일 SQLite 파일은 다중 사용자 동시 쓰기에 취약하므로 실운영에서는 PostgreSQL+원격 아티팩트 저장소로 확장해야 합니다.)
+
 ---
 
 ## 1. MLflow 실험 추적 & 아티팩트 로깅 흐름

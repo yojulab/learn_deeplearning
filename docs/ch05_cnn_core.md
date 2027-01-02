@@ -6,6 +6,14 @@ flowchart LR
     L2 --> L3["L3 심화: Standard vs Residual vs DepthwiseSep 비교"]
 ```
 
+## 기술 사용 이유 · 실무 업무 예시 · 한계와 보완
+
+| 기법/기능 | 사용 이유 & 실무 업무 예시 | 이전 방식의 한계 → 본 기술 해결점 | 부족한 점(한계) & 보완 방향 |
+| :--- | :--- | :--- | :--- |
+| **`Conv2d` & Pooling** | 표면 스크래치·찍힘·얼룩 국소 2D 패턴 추출(비전 검사, 의료 영상) | MLP `Flatten` 공간 파괴·파라미터 폭증 → 가중치 공유 커널·풀링 | 얕은 망은 큰 결함 미포착 → 수용영역(RF) 설계 필수 |
+| **RF 계산기 & GAP 헤드** | 학습 전 결함 크기 커버리지 검증·가변 해상도 대응(다중 카메라) | 경험적 적층·고정 FC 입력 오류 → 정적 RF 검증 + `AdaptiveAvgPool2d` | 유효 RF(ERF)는 중앙 집중 → Feature Map/Grad-CAM 점검 |
+| **Residual vs DepthwiseSep** | 깊은 망 기울기 보존·엣지 연산량 절감(실시간 인라인 검사) | 단순 스택 기울기 소실·고비용 → Skip Connection·분리형 합성곱 | DWConv 채널 결합 약화 → `1x1 Pointwise` 병행·성능 확인 |
+
 ## 1. 학습 목표 & 현장 문제
 
 ### 학습 목표

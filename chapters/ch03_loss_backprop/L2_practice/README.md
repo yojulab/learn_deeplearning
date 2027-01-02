@@ -4,6 +4,8 @@
 
 `L2_practice`에서는 수동 구현한 역전파가 PyTorch `Autograd` 및 수치 미분과 정확히 일치하는지 `float64` 정밀도로 자동 검증하고, 5층과 20층 MLP에서 활성화 함수·초기화 조합(`Sigmoid + Xavier` vs `ReLU + Kaiming`)에 따른 레이어별 Gradient Norm 변화를 정량 로깅합니다.
 
+> **왜 `L1_intro` 이후 `L2_practice`가 필요한가?**: `L1`의 2층 수동 역전파는 눈으로 확인되지만, 실무 커스텀 연산에서는 `float64` 자동 검증기(`allclose`)로 버그를 잡아야 하며 20층 이상 깊은 망의 기울기 소실을 정량 진단해야 합니다. (한계: 기울기 계산 자체를 넘은 최적화기 선택·수렴 속도 비교가 필요 → `L3_advanced`)
+
 ## 1. 검증 및 기울기 진단 파이프라인
 
 ```mermaid

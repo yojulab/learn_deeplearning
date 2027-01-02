@@ -4,6 +4,8 @@
 
 `L2_practice/`의 [gradcam_error_analyzer.py](./gradcam_error_analyzer.py)는 PyTorch `register_forward_hook`과 `register_full_backward_hook`을 이용해 **Grad-CAM** 클래스를 직접 구현하고, 검증 세트에서 **고신뢰 오분류(High-Confidence Error)** 샘플을 우선 선별해 원본 vs XAI 히트맵 오버레이 그리드 및 JSON 에러 리포트를 자동 생성합니다.
 
+> **왜 `L1_intro` 이후 `L2_practice`가 필요한가?**: 품질 엔지니어를 납득시키고 배경 노이즈에 의한 잘못된 학습(Shortcut)을 잡으려면 예측 근거를 시각적으로 확인해야 합니다. 고신뢰 오분류에 Grad-CAM을 씌워 우선 디버깅합니다. (한계: 실험마다 생성된 리포트·히트맵·체크포인트를 수동 파일명으로 관리하면 비교·감사가 어려움 → `L3_advanced`)
+
 ---
 
 ## 1. Grad-CAM 추출 및 오분류 분석 흐름

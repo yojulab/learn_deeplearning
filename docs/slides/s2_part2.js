@@ -32,8 +32,8 @@
           ['Ch.04', 'PyTorch 기초와 MNIST', 'Tensor/DataLoader, YAML 엔진, 체크포인트, AMP', 'chapters/ch04_pytorch_mnist'],
         ],
         highlights: [
-          ['핵심 디버깅 스킬', '수동 역전파 기울기를 수치 미분 및 PyTorch Autograd와 1e-5 이내로 대조'],
-          ['실무 재현성 습관', '하드코딩을 버리고 YAML 설정 + 체크포인트 중단/재개 구조 채택'],
+          ['이전 한계 → 해결', '수치미분 O(P)·수동 루프 한계 → 연쇄법칙 역전파·YAML 엔진'],
+          ['남은 한계 → 다음', 'Flatten MLP는 2D 공간 손실·파라미터 폭증 → Part 3 CNN'],
         ],
         callout: '역전파 수식을 외우는 대신, "내 기울기 계산이 맞는지" 자동으로 검증할 수 있을까?',
         abbr: [['CE', 'Cross-Entropy'], ['AMP', 'Automatic Mixed Precision'], ['LR', 'Learning Rate']],
@@ -86,9 +86,9 @@
       const right = card(el, { x: 966, y: 486, w: 854, h: 400, pad: 26 });
       right.innerHTML = `<div class="h4" style="margin-bottom:14px">역전파에서 자주 생기는 2대 문제</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>1. 기울기 소실 (Vanishing Gradient)</strong><span>Sigmoid처럼 미분 최댓값이 0.25인 함수를 20층 곱하면 앞쪽 층 기울기가 0에 수렴합니다.</span></div>
-          <div class="mini-card"><strong>2. 수동 미분 부호·shape 버그</strong><span>연쇄법칙 하나만 빼먹어도 손실이 안 줄거나 발산합니다. <code>autograd_verifier.py</code>로 반드시 대조합니다.</span></div>
-          <div class="mini-card"><strong>3. 학습률(η) 과소/과대</strong><span>너무 작으면 제자리걸음, 너무 크면 손실이 폭발합니다. Optimizer 선택으로 완화합니다.</span></div>
+          <div class="mini-card"><strong>1. 왜 쓰나? (자동 학습·비용 최소화)</strong><span>불량 오탐·미탐 비용을 손실로 정의해 수천 개 가중치를 자동으로 보정합니다.</span></div>
+          <div class="mini-card"><strong>2. 이전 한계: 포화 · O(P) 비용</strong><span>Sigmoid+MSE는 포화되고, 수치 미분은 파라미터마다 순전파가 필요해 느립니다.</span></div>
+          <div class="mini-card"><strong>3. 해결 &amp; 부족한 점 (→ Ch.04)</strong><span>CE·연쇄법칙 역전파로 1회 패스 계산하나, 수동 미분은 유지보수·GPU에 한계입니다.</span></div>
         </div>`;
       A(right, 'up', 0.22, { dur: 0.42 });
 
@@ -233,10 +233,10 @@
       const left = card(el, { x: 100, y: 482, w: 840, h: 404, pad: 26 });
       left.innerHTML = `<div class="h4" style="margin-bottom:14px">초급자가 가장 자주 놓치는 4줄 규칙</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>1. <code>optimizer.zero_grad()</code></strong><span>PyTorch는 기울기를 누적하므로 매 스텝 시작 시 초기화해야 합니다.</span></div>
-          <div class="mini-card"><strong>2. <code>model.train()</code> vs <code>model.eval()</code></strong><span>평가 시 Dropout·BatchNorm 동작을 고정합니다.</span></div>
-          <div class="mini-card"><strong>3. <code>with torch.no_grad():</code></strong><span>검증·추론 구간에서는 연산 그래프를 꺼 메모리를 절약합니다.</span></div>
-          <div class="mini-card"><strong>4. NumPy ↔ Tensor 디바이스</strong><span>CPU/GPU가 다르면 에러가 납니다. 입력과 모델을 같은 device로 옮깁니다.</span></div>
+          <div class="mini-card"><strong>1. 왜 쓰나? (재현 학습·복구)</strong><span>OCR 숫자 인식·장기 학습 시 실험 재현과 장애 후 복구를 보장합니다.</span></div>
+          <div class="mini-card"><strong>2. 이전 한계: 수동 루프·하드코딩</strong><span>NumPy는 GPU 가속이 어렵고 설정 혼재·중단 시 재학습 비용이 큽니다.</span></div>
+          <div class="mini-card"><strong>3. 해결: YAML · Resume · AMP</strong><span>설정 분리·<code>best/last.pt</code> 저장·혼합 정밀도로 속도와 안정성을 확보합니다.</span></div>
+          <div class="mini-card"><strong>4. 부족한 점 → Ch.05 CNN</strong><span>이미지 <code>Flatten</code> 시 2D 공간 패턴·위치 불변성이 사라져 CNN이 필요합니다.</span></div>
         </div>`;
       A(left, 'up', 0.16, { dur: 0.42 });
 

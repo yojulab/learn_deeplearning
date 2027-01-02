@@ -89,9 +89,9 @@
             <tr><th scope="col" style="width:170px">파트</th><th scope="col" style="width:220px">챕터</th><th scope="col">출발 질문</th><th scope="col">핵심 구현</th><th scope="col">도달 결과</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Part 1</th><td>Ch.01 · Ch.02</td><td>직선 하나로 못 나누면?</td><td>NumPy MLP 순전파 · ReLU/Softmax</td><td>비선형 결정 경계 &amp; 확률 출력</td></tr>
-            <tr><th scope="row">Part 2</th><td>Ch.03 · Ch.04</td><td>오차를 어떻게 줄일까?</td><td>역전파 검증 · DataLoader · YAML 엔진</td><td>재현 가능한 PyTorch 학습 루프</td></tr>
-            <tr><th scope="row">Part 3</th><td>Ch.05 · Ch.06</td><td>이미지를 왜, 어디를 볼까?</td><td>Conv2d/Pooling/RF · Grad-CAM · MLflow</td><td>설명 가능한 결함 분류 시스템</td></tr>
+            <tr><th scope="row">Part 1</th><td>Ch.01 · Ch.02</td><td>단층 XOR 한계 · Sigmoid 포화</td><td>NumPy MLP 순전파 · ReLU/Softmax</td><td>비선형 확률 출력 (학습·공간 구조 미해결 → Part 2·3)</td></tr>
+            <tr><th scope="row">Part 2</th><td>Ch.03 · Ch.04</td><td>수치미분 비용 · 하드코딩 루프</td><td>연쇄법칙 역전파 · YAML · AMP</td><td>재현 PyTorch 엔진 (Flatten 공간 손실 → Part 3)</td></tr>
+            <tr><th scope="row">Part 3</th><td>Ch.05 · Ch.06</td><td>2D 공간 손실 · 블랙박스 오분류</td><td>Conv2d/RF/DWConv · Grad-CAM · MLflow</td><td>근거 시각화·버전 감사 결함 분류기 완성</td></tr>
           </tbody>
         </table>
       </div>`;
@@ -125,12 +125,12 @@
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Part 1</th><td><b>Ch.01</b> 퍼셉트론과 MLP</td><td>단층 퍼셉트론, XOR 한계, 행렬 순전파</td><td>Shape 불일치 사전 디버깅</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch01_perceptron_mlp.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch01_perceptron_mlp', true)}</div></td></tr>
-            <tr><th scope="row">Part 1</th><td><b>Ch.02</b> 활성화 함수와 순전파</td><td>Sigmoid/Tanh, ReLU 변형, Softmax 안정화</td><td>다중 클래스 확률 추론기</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch02_activation_forward.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch02_activation_forward', true)}</div></td></tr>
-            <tr><th scope="row">Part 2</th><td><b>Ch.03</b> 손실·경사하강법·역전파</td><td>MSE/CE, 수치 미분, 수동 역전파, 옵티마이저</td><td>20층 기울기 소실 진단</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch03_loss_backprop.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch03_loss_backprop', true)}</div></td></tr>
-            <tr><th scope="row">Part 2</th><td><b>Ch.04</b> PyTorch 기초와 MNIST</td><td>Tensor, DataLoader, YAML 엔진, AMP</td><td>체크포인트 중단/재개 학습</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch04_pytorch_mnist.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch04_pytorch_mnist', true)}</div></td></tr>
-            <tr><th scope="row">Part 3</th><td><b>Ch.05</b> CNN 핵심 연산 원리</td><td>Conv2d, Pooling, RF 계산, ResBlock/DWConv</td><td>결함 크기 맞춤 CNN 설계</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch05_cnn_core.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch05_cnn_core', true)}</div></td></tr>
-            <tr><th scope="row">Part 3</th><td><b>Ch.06</b> 이미지 분류·XAI·MLflow</td><td>Train/Eval, 혼동행렬/F1, Grad-CAM, MLflow</td><td>오분류 원인 분석 &amp; 실험 추적</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch06_classification_xai.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch06_classification_xai', true)}</div></td></tr>
+            <tr><th scope="row">Part 1</th><td><b>Ch.01</b> 퍼셉트론과 MLP</td><td>단층 XOR 한계 → 은닉층 MLP·Shape 검증</td><td>센서 임계치·정형 양불 판정</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch01_perceptron_mlp.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch01_perceptron_mlp', true)}</div></td></tr>
+            <tr><th scope="row">Part 1</th><td><b>Ch.02</b> 활성화 함수와 순전파</td><td>Sigmoid 포화/NaN → ReLU·Stable Softmax</td><td>다중 결함 확률·신뢰도 산출</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch02_activation_forward.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch02_activation_forward', true)}</div></td></tr>
+            <tr><th scope="row">Part 2</th><td><b>Ch.03</b> 손실·경사하강법·역전파</td><td>수치미분 한계 → CE·역전파·AdamW 가속</td><td>20층 기울기 소실·오판 비용</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch03_loss_backprop.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch03_loss_backprop', true)}</div></td></tr>
+            <tr><th scope="row">Part 2</th><td><b>Ch.04</b> PyTorch 기초와 MNIST</td><td>수동 루프 한계 → YAML·Resume·AMP</td><td>OCR 숫자 인식·장기 학습 복구</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch04_pytorch_mnist.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch04_pytorch_mnist', true)}</div></td></tr>
+            <tr><th scope="row">Part 3</th><td><b>Ch.05</b> CNN 핵심 연산 원리</td><td>MLP 공간 손실 → Conv2d·RF·DWConv</td><td>표면 결함 크기 맞춤·경량화</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch05_cnn_core.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch05_cnn_core', true)}</div></td></tr>
+            <tr><th scope="row">Part 3</th><td><b>Ch.06</b> 이미지 분류·XAI·MLflow</td><td>블랙박스 오분류 → F1·Grad-CAM·MLflow</td><td>품질 근거 설명·모델 버전 감사</td><td><div class="link-group">${codeLinkPill('doc', '교안', 'docs/ch06_classification_xai.md')}${codeLinkPill('ipynb', '코드', 'chapters/ch06_classification_xai', true)}</div></td></tr>
           </tbody>
         </table>
       </div>

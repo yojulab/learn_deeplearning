@@ -4,6 +4,8 @@
 
 `L2_practice`에서는 `shared/` 공통 유틸리티(`shared.config`, `shared.metrics`, `shared.utils`)와 연동하여, 깊은 네트워크 순전파 시 활성화 함수별 분산 유지·포화 비율을 측정하는 벤치마크 스크립트와 Temperature Softmax 기반 `MulticlassPredictor`를 구현합니다.
 
+> **왜 `L1_intro` 이후 `L2_practice`가 필요한가?**: 단일 곡선 모양만 보는 `L1`과 달리, 현업에서는 **6층 이상 누적 순전파 시 출력 분산·포화 비율**과 다중 결함 확률의 과신(Overconfidence) 여부를 정량 지표로 비교해야 합니다. (한계: 아직 역전파 학습 전 단계의 프로토타입 로짓/순전파 분포 측정임 → `Ch.3`)
+
 ---
 
 ## 1. 실무 추론 및 벤치마크 데이터 흐름

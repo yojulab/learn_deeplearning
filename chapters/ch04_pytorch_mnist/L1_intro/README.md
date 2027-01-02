@@ -4,6 +4,8 @@
 
 `L1_intro`는 `shared/` 의존성 없이 단독 실행되는 3쌍의 `.py`/`.ipynb` 실습입니다. PyTorch `Tensor`의 뷰/연속성 및 브로드캐스팅 규칙을 익히고, 오프라인 합성 숫자 이미지 기반 커스텀 `Dataset`/`DataLoader`와 `nn.Module` 최소 학습·검증 루프를 구현합니다.
 
+> **왜 `L1_intro` 단계가 필요한가?**: NumPy 수동 미분에서 벗어나 GPU 가속과 자동 배치 로딩을 쓰려면 `Tensor` 메모리 연속성(`contiguous`), `Dataset`, `nn.Module` 최소 루프를 정확히 이해해야 합니다. (한계: 하이퍼파라미터가 코드에 하드코딩되어 있고 중단 시 복구·재현성이 부족 → `L2_practice`)
+
 ## 1. MNIST MLP 학습 및 데이터 파이프라인 (`02` · `03`)
 
 ```mermaid

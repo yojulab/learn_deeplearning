@@ -4,6 +4,8 @@
 
 `L3_advanced/`는 동일 채널 폭(`channels`)과 공간 해상도(`spatial_size`) 조건에서 `StandardConvBlock`, `ResidualBlock`, `DepthwiseSeparableBlock` 3종 블록의 **파라미터 수**, **Forward Hook 기반 Conv2d MACs**, **깊은 스택(depth층) 역전파 기울기 L2 노름**, 그리고 **실제 결함 분류 학습 속도·정확도**를 정량 비교합니다.
 
+> **왜 `L2_practice` 이후 `L3_advanced`가 필요한가?**: 인라인 비전 검사기나 모바일/엣지 장비는 실시간 추론 지연과 메모리 한계가 엄격합니다. 표준 합성곱·Residual·DepthwiseSeparable의 연산량(MACs)과 기울기 전파 차이를 수치로 비교해 적정 백본을 선택합니다. (한계: 성능·속도만으로는 모델의 오분류 근거 설명과 버전 감사가 불가 → `Ch.6`)
+
 ---
 
 ## 1. 아키텍처 비교 & 평가 파이프라인

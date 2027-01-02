@@ -4,6 +4,8 @@
 
 `L2_practice`에서는 하이퍼파라미터를 코드에서 분리해 YAML 파일로 주입하는 `yaml_trainer.py`와, Best/Last 체크포인트 저장·중단 재개(Resume)·Early Stopping 수명 주기를 검증하는 `checkpoint_manager.py`를 다룹니다.
 
+> **왜 `L1_intro` 이후 `L2_practice`가 필요한가?**: `L1`의 최소 루프는 실험 설정이 코드에 섞여 있고 학습 도중 장애가 나면 처음부터 다시 돌려야 합니다. YAML 설정 분리와 체크포인트 Resume/Early Stopping으로 실무 재현성과 운영 안정성을 확보합니다. (한계: FP32·고정 LR 기반이라 대규모 모델에서 메모리/속도 최적화가 필요 → `L3_advanced`)
+
 ## 1. YAML 학습 및 Checkpoint Resume 수명 주기
 
 ```mermaid

@@ -4,6 +4,8 @@
 
 `L1_intro/`는 `shared/` 의존성 없이 단독 실행 가능한 2쌍의 `.py` / `.ipynb` 실습으로 구성되어 있습니다. 제조 외관 4클래스(`normal`, `scratch`, `dent`, `stain`) 합성 이미지를 대상으로 `model.train()`과 `model.eval()` + `torch.no_grad()` 분리를 익히고, 정상 비중이 큰 불균형 데이터에서 혼동행렬과 클래스별 Precision·Recall·F1을 해석합니다.
 
+> **왜 `L1_intro` 단계가 필요한가?**: 정상품이 대부분인 제조 현장에서 Accuracy만 보면 모든 제품을 정상으로 찍어도 높은 점수가 나옵니다. `train/eval` 분리와 클래스별 Precision(과검)/Recall(미검)/Macro-F1 해석이 필수입니다. (한계: 정량 지표만으로는 오분류 원인이 결함인지 배경 노이즈인지 알 수 없음 → `L2_practice`)
+
 ---
 
 ## 1. L1 학습·평가 흐름

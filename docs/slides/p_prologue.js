@@ -88,7 +88,7 @@
         btn.setAttribute('aria-pressed', String(nextState));
       });
 
-      h('div', 'b1', box, '손실이 줄지 않거나 예측이 틀렸을 때 <b>텐서 모양 · 기울기 흐름 · 수용영역 · Grad-CAM</b>을 볼 수 있어야 문제를 고칩니다.<br><b>퍼셉트론에서 CNN · XAI · MLflow까지</b> 직접 밟아보는 것이 이 과정의 핵심입니다.').style.cssText = 'margin-top:46px;color:#AEB8D3;line-height:1.6';
+      h('div', 'b1', box, '손실 정체·오분류 시 <b>XOR 한계 · 기울기 소실 · 공간 손실 · Grad-CAM</b>을 봐야 원인을 고칩니다.<br>각 기술의 <b>사용 이유 → 이전 한계 해결 → 남은 주의점</b> 순서로 끝까지 연결합니다.').style.cssText = 'margin-top:46px;color:#AEB8D3;line-height:1.6';
       A(box, 'up', 0.08, { dur: 0.42 });
 
       abbr(el, [['CNN', 'Convolutional Neural Network'], ['XAI', 'eXplainable AI (설명가능 AI)'], ['ML', 'Machine Learning']]);
@@ -125,10 +125,10 @@
             <tr><th scope="col" style="width:240px">원칙</th><th scope="col" style="width:360px">자주 하는 실수</th><th scope="col">안전한 해결 습관</th><th scope="col" style="width:210px">관련 챕터</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">1. Shape 먼저 검증</th><td><code>matmul</code>·<code>Conv2d</code> 차원 오류로 학습 중단</td><td>입력 <code>(B,C,H,W)</code>와 출력 모양을 단계별 로그로 검증</td><td>Ch.01 · Ch.04 · Ch.05</td></tr>
-            <tr><th scope="row">2. 기울기·수치 안정성</th><td>수동 역전파 버그나 <code>exp()</code> 오버플로우 방치</td><td>최댓값 빼기 Softmax와 수치 미분/Autograd 대조</td><td>Ch.02 · Ch.03</td></tr>
-            <tr><th scope="row">3. 시드·설정 재현성</th><td>하이퍼파라미터를 코드에 하드코딩해 재현 불가</td><td><code>set_seed()</code>, YAML 설정, 체크포인트 저장·재개</td><td>Ch.04 · 공통</td></tr>
-            <tr><th scope="row">4. 지표·XAI·추적</th><td>Accuracy 하나만 보고 오분류 원인 추측</td><td>혼동행렬·Macro-F1·Grad-CAM·MLflow로 근거 기록</td><td>Ch.06</td></tr>
+            <tr><th scope="row">1. Shape 먼저 검증</th><td><code>matmul</code>·<code>Conv2d</code> 차원 불일치(브로드캐스팅 은폐 버그)</td><td>입력 <code>(B,C,H,W)</code>·출력 shape 계약 검증 (한계: 값 분포는 별도 점검)</td><td>Ch.01 · Ch.04 · Ch.05</td></tr>
+            <tr><th scope="row">2. 기울기·수치 안정성</th><td>Sigmoid 포화 기울기 소실·Softmax <code>exp()</code> NaN 방치</td><td>ReLU/max-shift Softmax·Autograd 대조 (한계: Dead ReLU 주의)</td><td>Ch.02 · Ch.03</td></tr>
+            <tr><th scope="row">3. 시드·설정 재현성</th><td>하이퍼파라미터 하드코딩·학습 중단 시 처음부터 재시작</td><td><code>set_seed()</code>·YAML 분리·Resume (한계: 팀 동시 쓰기는 DB 필요)</td><td>Ch.04 · 공통</td></tr>
+            <tr><th scope="row">4. 지표·XAI·추적</th><td>불균형 공정에서 Accuracy 착시·블랙박스 오분류 원인 불명</td><td>Macro-F1·Grad-CAM·MLflow 기록 (한계: 저해상도 뭉개짐 주의)</td><td>Ch.06</td></tr>
           </tbody>
         </table>
       </div>`;
@@ -196,7 +196,7 @@
         </div>`;
       A(right, 'up', 0.18, { dur: 0.42 });
 
-      const kc = h('div', 'key-callout', el, `<span class="kc-badge">다음 단계</span><span>우측 상단 <b>Home</b> 또는 <code>lecture.html</code>로 이동해 Part 1부터 32장 본편 강의를 시작하세요.</span>`);
+      const kc = h('div', 'key-callout', el, `<span class="kc-badge">주의·다음 단계</span><span>합성 결함은 실공정 조명 편차·극단 불균형을 다 모사하지 못합니다. 원리 검증 후 <b>현장 데이터 재평가</b>를 전제로 본편을 시작하세요.</span>`);
       A(kc, 'up', 0.28, { dur: 0.4 });
 
       abbr(el, [['MNIST', 'Modified National Institute of Standards and Technology'], ['CLI', 'Command-Line Interface']]);

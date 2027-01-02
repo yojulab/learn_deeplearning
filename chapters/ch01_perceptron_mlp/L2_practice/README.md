@@ -4,6 +4,8 @@
 
 `L2_practice`에서는 순수 NumPy 계층을 재사용 가능한 클래스(`LinearLayer`, `ReLULayer`, `MLPSequential`)로 추상화하고, `shared/` 공통 모듈(`shared.config`, `shared.metrics`, `shared.utils`)과 연동해 차원 계약 위반(`DimensionMismatchError`)을 사전 차단하고 정량 리포트를 `data/outputs/`에 저장합니다.
 
+> **왜 `L1_intro` 이후 `L2_practice`가 필요한가?**: `L1`의 함수형 일회성 코드는 계층이 늘거나 입력 해상도가 바뀔 때 유지보수가 어렵고 NumPy 브로드캐스팅으로 차원 버그가 조용히 숨겨집니다. 클래스 추상화와 명시적 Shape 검증기로 실무 코드의 안정성을 확보합니다. (한계: 가중치 자동 학습·비선형 활성화 포화 해결은 아직 미구현 → `Ch.2`, `Ch.3`)
+
 ---
 
 ## 1. 모듈 협력 구조 (`MLPSequential` & `shape_validator`)

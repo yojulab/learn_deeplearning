@@ -86,6 +86,17 @@
       </div>
     </section>
     <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.01 기술 사용 이유 및 한계 분석표">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr><td>센서 임계치 조합·정형 양불 판정(설비 이상 경보, 1차 신용/입학 스크리닝)</td><td>단층 직선 경계의 XOR 분리 불가 → 은닉층 MLP와 행렬 곱으로 비선형 경계 구성</td><td>활성화 포화 및 가중치 자동 학습 부재 → Ch.02(활성화), Ch.03(역전파)로 보완</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
       <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
       <div class="links">
         <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch01_perceptron_mlp/L1_intro/01_single_perceptron.ipynb" target="_blank" rel="noopener noreferrer">📓 01 단층 퍼셉트론 ↗</a>

@@ -93,6 +93,17 @@
       </div>
     </section>
     <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.04 기술 사용 이유 및 한계 분석표">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr><td>OCR 숫자 인식·대량 배치 GPU 학습의 재현성 및 중단 복구(장기 학습·팀 협업)</td><td>하드코딩 수동 루프·장애 시 재학습 → YAML 설정 분리·체크포인트 Resume·AMP</td><td>이미지를 Flatten하면 2D 공간 패턴·위치 불변성 손실 → Ch.05 CNN으로 해결</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
       <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
       <div class="links">
         <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch04_pytorch_mnist/L1_intro/01_tensor_basics.ipynb" target="_blank" rel="noopener noreferrer">📓 01 Tensor 기초 ↗</a>

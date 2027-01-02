@@ -92,6 +92,17 @@
       </div>
     </section>
     <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.03 기술 사용 이유 및 한계 분석표">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr><td>품질 오탐·미탐 비용을 손실로 정의하고 커스텀 모델 기울기 정확성 검증 및 수렴 가속</td><td>MSE 포화·수치 미분 O(P) 비용 폭증·SGD 진동 → CE·역전파·AdamW로 효율적 학습</td><td>NumPy 수동 미분은 구조 변경 시 실수·GPU 한계 → Ch.04 PyTorch Autograd로 전환</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
       <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
       <div class="links">
         <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch03_loss_backprop/L1_intro/01_mse_cross_entropy.ipynb" target="_blank" rel="noopener noreferrer">📓 01 MSE/CE ↗</a>

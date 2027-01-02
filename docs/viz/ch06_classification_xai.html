@@ -88,6 +88,17 @@
       </div>
     </section>
     <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Ch.06 기술 사용 이유 및 한계 분석표">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr><td>제조 결함 4클래스 판정, 품질 엔지니어 납득용 Grad-CAM 근거 제시, MLflow 버전 감사</td><td>블랙박스 오분류(Shortcut) 원인 불명·수동 파일 관리 → 히트맵 XAI &amp; SQLite 추적</td><td>Grad-CAM 저해상도·ReLU(inplace=False) 필수, 단일 SQLite 동시 쓰기 한계 → PostgreSQL 확장</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
       <h2>GitHub 코드 &amp; 노트북 바로가기</h2>
       <div class="links">
         <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/chapters/ch06_classification_xai/L1_intro/01_train_eval_pipeline.ipynb" target="_blank" rel="noopener noreferrer">📓 01 Train/Eval ↗</a>

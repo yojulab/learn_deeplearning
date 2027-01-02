@@ -32,8 +32,8 @@
           ['Ch.06', '이미지 분류·XAI·MLflow', '학습/평가, 혼동행렬/F1, Grad-CAM, MLflow 추적', 'chapters/ch06_classification_xai'],
         ],
         highlights: [
-          ['MLP vs CNN 핵심 차이', 'Flatten하지 않고 커널을 슬라이딩해 위치 정보 보존 + 파라미터 공유'],
-          ['현업 신뢰성 확보', '오분류 샘플의 Grad-CAM 히트맵으로 "배경을 보고 찍은" 버그 탐지'],
+          ['이전 한계 → 해결', 'MLP 2D 공간 손실·블랙박스 → CNN·RF·Grad-CAM·MLflow'],
+          ['남은 한계·확장', '합성 데이터·저해상도 CAM 주의 → 탐지/분할·PostgreSQL 확장'],
         ],
         callout: '모델이 "정상"을 "스크래치"로 오분류했다면, 이미지의 어느 영역을 보고 그렇게 판단했을까?',
         abbr: [['RF', 'Receptive Field (수용영역)'], ['DWConv', 'Depthwise Separable Conv'], ['XAI', 'eXplainable AI']],
@@ -112,10 +112,10 @@
       const rightCard = card(el, { x: 1070, y: 205, w: 750, h: 615, pad: 26 });
       rightCard.innerHTML = `<div class="h4" style="margin-bottom:14px">초급자 핵심 개념 4가지</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>1. 파라미터 공유</strong><span>같은 3×3 커널이 이미지 전체를 훑어 MLP 대비 파라미터 수가 수십 배 줄어듭니다.</span></div>
-          <div class="mini-card"><strong>2. Padding(P)과 Stride(S)</strong><span>Padding은 테두리 손실 방지, Stride는 건너뛰며 크기를 줄이는 보폭입니다.</span></div>
-          <div class="mini-card"><strong>3. 수용영역(RF)</strong><span>출력 한 픽셀이 원본 이미지의 몇×몇 영역을 보는지 나타냅니다. 결함보다 RF가 커야 합니다.</span></div>
-          <div class="mini-card"><strong>4. MaxPool vs AvgPool</strong><span>Max는 강한 특징(엣지·결함) 보존, Global AvgPool은 마지막 분류 직전 파라미터를 크게 줄입니다.</span></div>
+          <div class="mini-card"><strong>1. 왜 쓰나? (표면 결함 2D 추출)</strong><span>스크래치·찍힘·얼룩 같은 국소 패턴을 MLP 대비 수십 배 적은 파라미터로 찾습니다.</span></div>
+          <div class="mini-card"><strong>2. 이전 한계: MLP 공간 구조 손실</strong><span>1D <code>Flatten</code>은 인접 픽셀 관계를 파괴하고 해상도 증가 시 과적합을 유발합니다.</span></div>
+          <div class="mini-card"><strong>3. 해결: Conv2d · RF · Res/DWConv</strong><span>가중치 공유 커널과 수용영역 설계, 잔차·분리형 합성곱으로 안정·경량화합니다.</span></div>
+          <div class="mini-card"><strong>4. 부족한 점 → Ch.06 XAI</strong><span>정확도만으로는 오분류 원인과 모델 버전을 감사할 수 없어 Grad-CAM이 필요합니다.</span></div>
         </div>`;
       A(rightCard, 'up', 0.18, { dur: 0.42 });
 
@@ -261,9 +261,9 @@
       const left = card(el, { x: 100, y: 482, w: 840, h: 404, pad: 26 });
       left.innerHTML = `<div class="h4" style="margin-bottom:14px">제조 결함에서 Accuracy가 위험한 이유</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>불량률 5% 공정 예시</strong><span>모든 제품을 "정상"이라고만 찍어도 Accuracy는 95%지만 불량 검출률(Recall)은 0%입니다.</span></div>
-          <div class="mini-card"><strong>Macro-F1의 장점</strong><span>클래스별 F1을 동등한 가중치로 평균내어 소수 결함(<code>scratch</code>, <code>dent</code>) 누락을 즉시 드러냅니다.</span></div>
-          <div class="mini-card"><strong>혼동행렬(Confusion Matrix)</strong><span>"dent를 stain으로 헷갈린다"처럼 구체적인 오분류 패턴을 찾아 데이터를 보강합니다.</span></div>
+          <div class="mini-card"><strong>왜 쓰나? (불균형 결함 평가)</strong><span>불량률 5% 공정은 전부 정상이라 찍어도 Acc 95%지만 불량 검출(Recall)은 0%입니다.</span></div>
+          <div class="mini-card"><strong>이전 한계 → 해결 (Macro-F1)</strong><span>Accuracy 착시 대신 클래스별 F1 평균으로 소수 결함 누락을 즉시 드러냅니다.</span></div>
+          <div class="mini-card"><strong>부족한 점 → Grad-CAM · MLflow</strong><span>지표만으로 오판 원인을 알 수 없어 히트맵 XAI와 SQLite 이력 감사가 필수입니다.</span></div>
         </div>`;
       A(left, 'up', 0.16, { dur: 0.42 });
 
@@ -279,8 +279,8 @@
           </table>
         </div>
         <div class="mini-card" style="margin-top:16px">
-          <strong>현업 팁 (오프라인 안전 추적)</strong>
-          <span><code>mlflow_cnn_experiment.py</code>는 별도 서버 없이 로컬 SQLite 백엔드로 바로 실행됩니다.</span>
+          <strong>한계 &amp; 보완 방향 (주의)</strong>
+          <span>Grad-CAM은 <code>ReLU(inplace=False)</code>가 필수이며 저해상도 뭉개짐이 생깁니다. 단일 SQLite 동시 쓰기 한계는 운영 시 PostgreSQL로 보완합니다.</span>
         </div>`;
       A(right, 'up', 0.22, { dur: 0.42 });
 

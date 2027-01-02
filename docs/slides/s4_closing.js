@@ -24,12 +24,12 @@
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">행렬 곱 Shape 불일치 에러</th><td><b>차원 검증기</b></td><td>입출력 텐서 모양을 학습 전에 자동 확인해 런타임 중단 방지</td><td>${codeLinkPill('l2', 'shape_validator', 'chapters/ch01_perceptron_mlp/L2_practice/shape_validator.py')}</td></tr>
-            <tr><th scope="row">Softmax가 NaN을 출력함</th><td><b>Log-Sum-Exp 안정화</b></td><td>입력 최댓값을 먼저 빼 <code>exp()</code> 오버플로우를 차단</td><td>${codeLinkPill('l2', 'multiclass_predictor', 'chapters/ch02_activation_forward/L2_practice/multiclass_predictor.py')}</td></tr>
-            <tr><th scope="row">역전파 기울기가 0으로 사라짐</th><td><b>Autograd · 기울기 로거</b></td><td>수동 미분과 자동 미분 오차를 비교하고 층별 norm 추적</td><td>${codeLinkPill('l2', 'gradient_logger', 'chapters/ch03_loss_backprop/L2_practice/gradient_vanishing_logger.py')}</td></tr>
-            <tr><th scope="row">실험 재현이 안 되고 끊김</th><td><b>YAML + 체크포인트</b></td><td>설정 분리와 <code>best.pt</code>/<code>last.pt</code> 저장으로 중단·재개</td><td>${codeLinkPill('l2', 'yaml_trainer', 'chapters/ch04_pytorch_mnist/L2_practice/yaml_trainer.py')}</td></tr>
-            <tr><th scope="row">미세 결함을 모델이 놓침</th><td><b>수용영역(RF) 계산기</b></td><td>커널·스트라이드·풀링 조합으로 결함 크기에 맞는 RF 설계</td><td>${codeLinkPill('l2', 'rf_calc', 'chapters/ch05_cnn_core/L2_practice/receptive_field_calc.py')}</td></tr>
-            <tr><th scope="row">오분류 이유를 설명 못함</th><td><b>Grad-CAM + MLflow</b></td><td>히트맵으로 근거 영역을 시각화하고 실험 이력을 DB로 관리</td><td>${codeLinkPill('l2', 'gradcam_analyzer', 'chapters/ch06_classification_xai/L2_practice/gradcam_error_analyzer.py')}</td></tr>
+            <tr><th scope="row">행렬 곱·XOR 분류 실패</th><td><b>MLP · 차원 검증기</b></td><td>단층 선형 한계 극복 + 입출력 shape 사전 차단 (값 분포는 별도 검증)</td><td>${codeLinkPill('l2', 'shape_validator', 'chapters/ch01_perceptron_mlp/L2_practice/shape_validator.py')}</td></tr>
+            <tr><th scope="row">기울기 소실 · Softmax NaN</th><td><b>ReLU · max-shift Softmax</b></td><td>Sigmoid 포화/오버플로우 차단 (Dead ReLU·과신 보정 병행)</td><td>${codeLinkPill('l2', 'multiclass_predictor', 'chapters/ch02_activation_forward/L2_practice/multiclass_predictor.py')}</td></tr>
+            <tr><th scope="row">역전파 기울기 버그·정체</th><td><b>Autograd · 기울기 로거</b></td><td>수치미분 O(P) 대체 + 20층 norm 추적 (AdamW 메모리 증가 주의)</td><td>${codeLinkPill('l2', 'gradient_logger', 'chapters/ch03_loss_backprop/L2_practice/gradient_vanishing_logger.py')}</td></tr>
+            <tr><th scope="row">실험 재현 불가 · 학습 중단</th><td><b>YAML + 체크포인트</b></td><td>하드코딩 제거·Resume 복구 (2D 공간 손실 → CNN 전환 필요)</td><td>${codeLinkPill('l2', 'yaml_trainer', 'chapters/ch04_pytorch_mnist/L2_practice/yaml_trainer.py')}</td></tr>
+            <tr><th scope="row">미세 결함 누락 · 연산 과다</th><td><b>RF 계산기 · DWConv</b></td><td>결함 크기 맞춤 RF 설계·MACs 절감 (ERF/Grad-CAM 실측 점검)</td><td>${codeLinkPill('l2', 'rf_calc', 'chapters/ch05_cnn_core/L2_practice/receptive_field_calc.py')}</td></tr>
+            <tr><th scope="row">블랙박스 오분류 · 버전 혼선</th><td><b>Grad-CAM + MLflow</b></td><td>품질 납득용 근거 시각화·DB 감사 (SQLite → 운영 시 PostgreSQL)</td><td>${codeLinkPill('l2', 'gradcam_analyzer', 'chapters/ch06_classification_xai/L2_practice/gradcam_error_analyzer.py')}</td></tr>
           </tbody>
         </table>
       </div>`;

@@ -32,8 +32,8 @@
           ['Ch.02', '활성화 함수와 순전파', 'Sigmoid/Tanh/ReLU 비교, Softmax 수치 안정화', 'chapters/ch02_activation_forward'],
         ],
         highlights: [
-          ['초급자 단골 실수', '행렬 곱 (B, D_in) × (D_in, D_out) 차원 불일치(Shape mismatch)'],
-          ['현업 핵심 기술', 'Softmax에 최댓값을 빼는 Log-Sum-Exp 트릭으로 NaN 방지'],
+          ['초급자 단골 실수', '단층 XOR 한계·Shape 불일치·Sigmoid 포화로 학습 정체'],
+          ['해결 → 다음 한계', 'MLP·ReLU·max-shift Softmax (남은 과제: 자동 학습·공간 보존)'],
         ],
         callout: '왜 층을 아무리 쌓아도 활성화 함수가 없으면 직선 하나와 같을까?',
         abbr: [['MLP', 'Multi-Layer Perceptron'], ['XOR', 'Exclusive OR (배타적 논리합)'], ['NaN', 'Not a Number']],
@@ -111,10 +111,10 @@
       const rightCard = card(el, { x: 1070, y: 205, w: 750, h: 615, pad: 26 });
       rightCard.innerHTML = `<div class="h4" style="margin-bottom:14px">초급자 핵심 개념 4가지</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>1. 가중치(w)와 편향(b)</strong><span>가중치는 각 입력의 중요도(기울기), 편향은 임계값을 밀어주는 절편 역할입니다.</span></div>
-          <div class="mini-card"><strong>2. XOR 선형 분리 한계</strong><span>(0,0)·(1,1)과 (0,1)·(1,0) 대각선 배치는 직선 1개로 절대 나눌 수 없습니다.</span></div>
-          <div class="mini-card"><strong>3. 은닉층(Hidden Layer) 결합</strong><span>NAND와 OR 경계를 은닉층에서 만든 뒤 출력층에서 AND로 합치면 XOR이 풀립니다.</span></div>
-          <div class="mini-card"><strong>4. 미니배치 행렬 곱</strong><span><code>(B, D_in) @ (D_in, D_out) + (D_out,)</code>로 수백 샘플을 한 번에 계산합니다.</span></div>
+          <div class="mini-card"><strong>1. 왜 쓰나? (센서·정형 판정)</strong><span>설비 임계치 조합·신용 심사 등 규칙 하드코딩을 가중치 자동 학습으로 대체합니다.</span></div>
+          <div class="mini-card"><strong>2. 이전 한계: XOR 분리 불가</strong><span>단층은 직선 1개라 두 센서가 교차하는 비선형 결함 조합을 나누지 못합니다.</span></div>
+          <div class="mini-card"><strong>3. 해결: 은닉층 결합(MLP)</strong><span>NAND·OR 경계를 은닉층에서 만들고 AND로 합쳐 비선형 판정을 수행합니다.</span></div>
+          <div class="mini-card"><strong>4. 부족한 점 → 다음 연결</strong><span>활성화 포화와 학습 자동화 부재가 남으며, Ch.02(활성화)·Ch.03(역전파)로 해결합니다.</span></div>
         </div>`;
       A(rightCard, 'up', 0.18, { dur: 0.42 });
 
@@ -312,10 +312,10 @@
       const rightCard = card(el, { x: 1070, y: 205, w: 750, h: 615, pad: 26 });
       rightCard.innerHTML = `<div class="h4" style="margin-bottom:14px">초급자 핵심 개념 4가지</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>1. 비선형성이 없으면?</strong><span>선형 변환을 100번 곱해도 결국 행렬 1개(직선 1개)로 합쳐져 깊은 망의 의미가 사라집니다.</span></div>
-          <div class="mini-card"><strong>2. Dead ReLU 주의</strong><span>음수 입력이 계속 들어오면 출력과 기울기가 0에 갇힙니다. 이때 LeakyReLU나 GELU를 고려합니다.</span></div>
-          <div class="mini-card"><strong>3. Softmax 오버플로우</strong><span>점수(logit)가 1000처럼 크면 <code>exp(1000)</code>이 <code>inf</code>가 됩니다. 반드시 <code>z - max(z)</code>를 먼저 계산합니다.</span></div>
-          <div class="mini-card"><strong>4. 출력층 짝꿍 규칙</strong><span>이진 분류 = Sigmoid · 다중 분류 = Softmax · 회귀 = 항등 함수(Linear)</span></div>
+          <div class="mini-card"><strong>1. 왜 쓰나? (확률·비선형 표현)</strong><span>다중 결함(<code>normal</code>/<code>scratch</code> 등) 확률 출력과 깊은 망 표현력을 유지합니다.</span></div>
+          <div class="mini-card"><strong>2. 이전 한계: 선형 붕괴·포화</strong><span>활성화가 없으면 100층도 직선 1개이며, Sigmoid는 양 끝에서 기울기가 소실됩니다.</span></div>
+          <div class="mini-card"><strong>3. 해결: ReLU · Stable Softmax</strong><span>ReLU로 양수 기울기를 보존하고, <code>z-max(z)</code> 이동으로 Softmax <code>NaN</code>을 차단합니다.</span></div>
+          <div class="mini-card"><strong>4. 부족한 점 &amp; 보완 방향</strong><span>Dead ReLU·과신 위험이 남아 He 초기화·LeakyReLU·Temperature 보정을 병행합니다.</span></div>
         </div>`;
       A(rightCard, 'up', 0.18, { dur: 0.42 });
 

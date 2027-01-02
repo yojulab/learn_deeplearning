@@ -4,6 +4,8 @@
 
 `L3_advanced`에서는 LayerNorm과 잔차 연결(Residual Connection)이 적용된 `ResidualMLP`를 대상으로 **스텝 단위 Linear Warmup + Cosine Annealing 학습률 스케줄러**, **`scaler.unscale_` 이후 Gradient Clipping**, 그리고 디바이스별 **`torch.amp` 혼합 정밀도 학습**을 통합합니다.
 
+> **왜 `L2_practice` 이후 `L3_advanced`가 필요한가?**: 실무 GPU 환경에서는 FP32 고정 학습과 고정 학습률이 메모리 부족·초기 기울기 폭발·느린 수렴을 유발합니다. AMP·Warmup Cosine LR·Gradient Clipping 조합으로 학습 효율과 안정성을 동시에 높입니다. (한계: 이미지를 `Flatten`하는 MLP 구조라 2D 공간 패턴·위치 불변성을 보존하지 못함 → `Ch.5`)
+
 ## 1. AMP + Gradient Clipping + LR 스케줄 스텝 순서
 
 ```mermaid

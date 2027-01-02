@@ -4,6 +4,8 @@
 
 `L3_advanced`에서는 조건수(condition number)가 100인 비등방성(Anisotropic) 타원형 손실 곡면 위에서 **SGD**, **Momentum**, **AdamW**가 동일 초기점 `(-4.0, 1.8)`로부터 최솟값 `(0.0, 0.0)`으로 수렴하는 2D 궤적과 로그 스케일 손실 감소 속도를 비교합니다.
 
+> **왜 `L2_practice` 이후 `L3_advanced`가 필요한가?**: 정확한 기울기를 구해도 실제 신경망 손실 곡면은 협곡(비등방성) 형태라 단순 SGD는 진동하며 정체됩니다. Optimizer별 수렴 궤적 차이를 이해해야 현업에서 학습률과 Weight Decay를 근거 있게 튜닝할 수 있습니다. (한계: 2D 합성 곡면이므로 실제 고차원 신경망에서는 일반화 성능과 메모리 사용량도 함께 비교 필요 → `Ch.4`)
+
 ## 1. 옵티마이저 궤적 실험 구조 (`optimizer_trajectory_compare.py`)
 
 ```mermaid

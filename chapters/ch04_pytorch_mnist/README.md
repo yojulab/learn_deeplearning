@@ -17,6 +17,14 @@ flowchart LR
 
 ## 2. 난이도별 하위 디렉터리 구성
 
+### 왜 배우는가 · 현업 적용 예시 · 이전 한계와 해결
+
+| 기법/기능 | 사용 이유 & 업무 예시 | 이전 방식의 한계 → 해결점 | 부족한 점(주의/보완) |
+| :--- | :--- | :--- | :--- |
+| **PyTorch Tensor & `Dataset`/`DataLoader`** | 대량 이미지/정형 배치 로딩 및 GPU 가속(OCR 숫자 인식, 대용량 학습) | NumPy 수동 루프는 GPU 활용·병렬 배치·셔플·메모리 관리가 어려움 → 자동 배치화·비동기 로딩 | `view`/`transpose` 비연속 메모리 오류 주의 → `contiguous()`·`reshape()` 습관화 |
+| **YAML 설정 엔진 & 체크포인트** | 하이퍼파라미터 재현·학습 중단 후 복구(야간 장기 학습, 팀 협업) | 코드 내 하드코딩·장애 시 처음부터 재학습 → YAML 분리 + Best/Last 저장 및 Early Stopping | YAML 스키마 오타나 체크포인트 버전 호환성 깨짐 위험 → 검증기/실험 추적(Ch.6) 필요 |
+| **Warmup Cosine LR · Clipping · AMP** | GPU 메모리 절감·학습 속도 향상 및 초기 발산 방지 | 고정 LR과 FP32 학습은 수렴 불안정·자원 과다 → 혼합 정밀도·스케줄러·기울기 클리핑으로 안정화 | CPU 환경에서는 AMP 가속 이득이 미미하고 일부 연산은 FP32 유지 필요 |
+
 | 단계 | 디렉터리 | 학습 초점 | `shared/` 의존성 | 대표 산출물 (`data/outputs/` · `checkpoints/`) |
 | :--- | :--- | :--- | :---: | :--- |
 | **`L1_intro`** | [L1_intro/README.md](./L1_intro/README.md) | Tensor 기초, 커스텀 Dataset/DataLoader, MNIST MLP 학습 루프 | 없음 (Colab 단독) | `ch04_l1_tensor_device_bench.png`, `ch04_l1_sample_digits.png`, `ch04_l1_mnist_mlp_curve.png` |

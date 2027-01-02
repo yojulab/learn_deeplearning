@@ -55,35 +55,35 @@
         <a class="deck-card" href="prologue.html">
           <span class="chip" style="background:#DCE6FF;color:#1E4FD0;align-self:flex-start">Prologue · 4 Slides</span>
           <h3>입문 오리엔테이션: 왜 딥러닝 원리가 먼저일까?</h3>
-          <p>강사 소개, 블랙박스 모델이 만드는 오분류 사고(<code>[A]</code> 키 공개), 4대 안전 원칙, <code>shared/</code> 합성 데이터셋 구조를 다룹니다.</p>
+          <p>강사 소개, 블랙박스 오분류 사고 원인 파악(<code>[A]</code> 키 공개), 4대 안전 원칙, 오프라인 합성 결함 데이터의 필요성과 한계를 다룹니다.</p>
           <span class="deck-cta">프롤로그 열기 →</span>
         </a>
 
         <a class="deck-card" href="lecture.html">
           <span class="chip" style="background:#D5F2E6;color:#0B8A5F;align-self:flex-start">Main · 3 Parts · 6 Chapters · 32 Slides</span>
           <h3>딥러닝 기초 &amp; CNN 원리 본편 (통합 32장)</h3>
-          <p>Opening → Part 1(Ch.01~02) → Part 2(Ch.03~04) → Part 3(Ch.05~06) → Closing 치트시트까지 다이어그램·표·GitHub 링크로 한 번에 완주합니다.</p>
+          <p>센서 판정 MLP에서 제조 결함 CNN·Grad-CAM·MLflow까지, 각 기술의 도입 이유와 이전 한계 극복·남은 주의점을 한 번에 완주합니다.</p>
           <span class="deck-cta">전체 강의 열기 →</span>
         </a>
 
         <a class="deck-card" href="lecture.html#p1-intro">
           <span class="chip" style="background:#DCE6FF;color:#1E4FD0;align-self:flex-start">Part 1 · Ch.01~02 (9 Slides)</span>
           <h3>퍼셉트론·MLP &amp; 활성화 함수</h3>
-          <p>단층 퍼셉트론, XOR 선형분리 한계, NumPy MLP 순전파, Sigmoid/Tanh, ReLU 변형, 안정적 Softmax 확률 변환.</p>
+          <p>센서·정형 판정의 XOR 선형 한계를 은닉층 MLP로 풀고, Sigmoid 포화·NaN 오버플로우를 ReLU 계열·Stable Softmax로 해결합니다.</p>
           <span class="deck-cta">Part 1 바로 열기 →</span>
         </a>
 
         <a class="deck-card" href="lecture.html#p2-intro">
           <span class="chip" style="background:#FDEFD3;color:#9A5B00;align-self:flex-start">Part 2 · Ch.03~04 (9 Slides)</span>
           <h3>손실·역전파 &amp; PyTorch MNIST</h3>
-          <p>MSE vs Cross-Entropy, 수치 미분 검증, 수동 역전파, Optimizer 비교, Tensor·DataLoader, YAML 학습 엔진·체크포인트·AMP.</p>
+          <p>수치 미분 비용 한계를 연쇄법칙 역전파·AdamW로 줄이고, 하드코딩 루프를 YAML 엔진·체크포인트·AMP로 표준화합니다.</p>
           <span class="deck-cta">Part 2 바로 열기 →</span>
         </a>
 
         <a class="deck-card" href="lecture.html#p3-intro">
           <span class="chip" style="background:#E6E0FF;color:#5B3FD6;align-self:flex-start">Part 3 · Ch.05~06 (9 Slides)</span>
           <h3>CNN 핵심 연산 &amp; 결함 분류·XAI</h3>
-          <p>Conv2d·Padding·Stride, Pooling, 수용영역(RF), ResBlock vs DWConv FLOPs, 혼동행렬·Macro-F1, Grad-CAM XAI, MLflow 추적.</p>
+          <p>MLP의 2D 공간 손실을 CNN·RF·DWConv로 극복하고, 제조 결함 4클래스 판정 근거(Grad-CAM)와 실험 감사(MLflow)를 연결합니다.</p>
           <span class="deck-cta">Part 3 바로 열기 →</span>
         </a>
       </div>
@@ -108,7 +108,7 @@
             <tr>
               <th scope="row">Part 1</th>
               <td data-label="챕터"><b>Ch.01</b> 퍼셉트론·MLP</td>
-              <td data-label="주제">단층 퍼셉트론, XOR 한계, NumPy MLP 순전파</td>
+              <td data-label="주제">센서·정형 판정: 단층 XOR 한계 → 은닉층 MLP 순전파·Shape 검증</td>
               <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch01-concept">슬라이드 ↗</a></td>
               <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch01_perceptron_mlp.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
               <td data-label="GitHub"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/docs/ch01_perceptron_mlp.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_dl_cnn_core/tree/main/chapters/ch01_perceptron_mlp" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
@@ -116,7 +116,7 @@
             <tr>
               <th scope="row">Part 1</th>
               <td data-label="챕터"><b>Ch.02</b> 활성화·순전파</td>
-              <td data-label="주제">Sigmoid/Tanh, ReLU 변형, Softmax 수치 안정화</td>
+              <td data-label="주제">비선형 표현·확률화: Sigmoid 포화 → ReLU 변형 · Stable Softmax</td>
               <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch02-concept">슬라이드 ↗</a></td>
               <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch02_activation_forward.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
               <td data-label="GitHub"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/docs/ch02_activation_forward.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_dl_cnn_core/tree/main/chapters/ch02_activation_forward" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
@@ -124,7 +124,7 @@
             <tr>
               <th scope="row">Part 2</th>
               <td data-label="챕터"><b>Ch.03</b> 손실·역전파</td>
-              <td data-label="주제">MSE/CE, 수치 미분, 수동 역전파, 기울기 소실·옵티마이저</td>
+              <td data-label="주제">자동 학습: 수치미분 비용 한계 → CE · 연쇄법칙 역전파 · AdamW</td>
               <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch03-concept">슬라이드 ↗</a></td>
               <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch03_loss_backprop.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
               <td data-label="GitHub"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/docs/ch03_loss_backprop.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_dl_cnn_core/tree/main/chapters/ch03_loss_backprop" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
@@ -132,7 +132,7 @@
             <tr>
               <th scope="row">Part 2</th>
               <td data-label="챕터"><b>Ch.04</b> PyTorch MNIST</td>
-              <td data-label="주제">Tensor·DataLoader, YAML 학습 엔진, 체크포인트, AMP</td>
+              <td data-label="주제">재현 학습 엔진: 하드코딩 루프 → YAML · 체크포인트 · AMP</td>
               <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch04-concept">슬라이드 ↗</a></td>
               <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch04_pytorch_mnist.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
               <td data-label="GitHub"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/docs/ch04_pytorch_mnist.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_dl_cnn_core/tree/main/chapters/ch04_pytorch_mnist" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
@@ -140,7 +140,7 @@
             <tr>
               <th scope="row">Part 3</th>
               <td data-label="챕터"><b>Ch.05</b> CNN 핵심 원리</td>
-              <td data-label="주제">Conv2d·Pooling, 수용영역(RF), ResBlock vs DWConv FLOPs</td>
+              <td data-label="주제">비전 결함 추출: MLP 공간 손실 → Conv2d · RF · ResBlock/DWConv</td>
               <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch05-concept">슬라이드 ↗</a></td>
               <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch05_cnn_core.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
               <td data-label="GitHub"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/docs/ch05_cnn_core.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_dl_cnn_core/tree/main/chapters/ch05_cnn_core" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
@@ -148,7 +148,7 @@
             <tr>
               <th scope="row">Part 3</th>
               <td data-label="챕터"><b>Ch.06</b> 분류·XAI·MLflow</td>
-              <td data-label="주제">학습·평가 파이프라인, 혼동행렬/F1, Grad-CAM, MLflow 추적</td>
+              <td data-label="주제">품질 감사·XAI: 블랙박스 오분류 → Macro-F1 · Grad-CAM · MLflow</td>
               <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch06-concept">슬라이드 ↗</a></td>
               <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch06_classification_xai.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
               <td data-label="GitHub"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_dl_cnn_core/blob/main/docs/ch06_classification_xai.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_dl_cnn_core/tree/main/chapters/ch06_classification_xai" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
